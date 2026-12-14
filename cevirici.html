@@ -55,6 +55,15 @@ header a{margin-inline-start:auto;color:var(--accent);font-weight:600;text-decor
 .mini .r .c{text-align:start;font-size:.8rem}
 .mini .r .c small{font-size:.68rem}
 .mini .rates{margin-top:8px;font-size:.75rem}
+.mini .box,.mini #res,.mini #rates{display:none}
+#mc{display:none}.mini #mc{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);gap:6px;align-items:center}
+.mrow select,.mrow input,.mrow .out{width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:9px 8px;font:inherit;font-weight:700;font-size:.92rem}
+.mrow input{border:2px solid var(--accent);font-size:1.15rem;padding:7px 8px}
+.mrow .out{font-size:1.15rem;padding:7px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-color:var(--line)}
+.mrow + .mrow{margin-top:6px}
+#msw{width:38px;height:38px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:1.1rem;font-weight:800;cursor:pointer}
+#mnote{margin-top:6px;font-size:.75rem;color:var(--muted);text-align:center}
 .more{grid-column:1/-1;border:0;background:var(--chip);color:var(--accent);border-radius:10px;padding:9px;font:inherit;font-weight:700;cursor:pointer}
 </style>
 </head>
@@ -75,6 +84,11 @@ header a{margin-inline-start:auto;color:var(--accent);font-weight:600;text-decor
   <div class="quick" id="quick"></div>
  </div>
 
+ <div id="mc">
+  <div class="mrow"><select id="mfrom" aria-label="From"></select><button id="msw" aria-label="Swap">⇄</button><select id="mto" aria-label="To"></select></div>
+  <div class="mrow"><input id="mamt" type="text" inputmode="decimal" autocomplete="off" value="1" aria-label="Amount"><span style="text-align:center;font-weight:800;color:var(--muted)">=</span><div class="out" id="mout">…</div></div>
+  <div id="mnote"></div>
+ </div>
  <div class="res" id="res"></div>
 
  <div class="rates" id="rates">…</div>
@@ -145,6 +159,7 @@ function drawChips(){
  document.getElementById('quick').innerHTML=q.map(function(x){return '<button data-q="'+x+'">'+nf(x,0)+' '+CUR[from].sym+'</button>'}).join('');
 }
 function draw(){
+ mdraw();
  var box=document.getElementById('res');
  if(!rates){box.innerHTML='';return}
  var v=parseAmt(document.getElementById('amt').value),h='',cnt=0,LIM=MINI&&!showAll?6:99;
@@ -182,10 +197,31 @@ function load(i){
  i=i||0;
  if(i>=URLS.length){
   try{var c=JSON.parse(localStorage.getItem('cv_rates')||'null');if(c){apply(c);stale=true;draw();return}}catch(e){}
-  document.getElementById('rates').innerHTML='<span class="err">'+t.err+'</span>';return}
+  document.getElementById('rates').innerHTML='<span class="err">'+t.err+'</span>';if(MINI){document.getElementById('mout').textContent='—';document.getElementById('mnote').textContent=t.err}return}
  fetch(URLS[i],{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
   apply(d);stale=false;try{localStorage.setItem('cv_rates',JSON.stringify(d))}catch(e){}drawChips();draw();
  }).catch(function(){load(i+1)});
+}
+// compact mode
+var mf='USD',mt='TRY';try{mf=localStorage.getItem('cv_mf')||'USD';mt=localStorage.getItem('cv_mt')||'TRY'}catch(e){}
+if(!CUR[mf])mf='USD';if(!CUR[mt])mt='TRY';
+function mopts(sel,v){var h='';ORDER.forEach(function(k){h+='<option value="'+k+'"'+(k===v?' selected':'')+'>'+CUR[k].flag+' '+CUR[k].short+' · '+CUR[k].nm+'</option>'});sel.innerHTML=h}
+function mdraw(){
+ if(!MINI)return;
+ var o=document.getElementById('mout'),n=document.getElementById('mnote');
+ if(!rates){o.textContent='…';return}
+ var v=parseAmt(document.getElementById('mamt').value),r=conv(v,mf,mt);
+ o.textContent=nf(r,dec(mt,r))+' '+CUR[mt].sym;
+ var one=conv(1,mf,mt);
+ n.textContent='1 '+CUR[mf].short+' = '+nf(one,Math.abs(one)>=1000?0:Math.abs(one)>=1?2:Math.abs(one)>=0.01?4:6)+' '+CUR[mt].short+' · '+rdate+(stale?' · '+t.old:'');
+}
+if(MINI){
+ var F=document.getElementById('mfrom'),TO=document.getElementById('mto'),MA=document.getElementById('mamt');
+ mopts(F,mf);mopts(TO,mt);
+ F.onchange=function(){mf=F.value;try{localStorage.setItem('cv_mf',mf)}catch(e){}mdraw()};
+ TO.onchange=function(){mt=TO.value;try{localStorage.setItem('cv_mt',mt)}catch(e){}mdraw()};
+ document.getElementById('msw').onclick=function(){var x=mf;mf=mt;mt=x;F.value=mf;TO.value=mt;try{localStorage.setItem('cv_mf',mf);localStorage.setItem('cv_mt',mt)}catch(e){}mdraw()};
+ MA.addEventListener('input',mdraw);MA.addEventListener('focus',function(){setTimeout(function(){MA.select()},0)});
 }
 drawChips();
 try{var c0=JSON.parse(localStorage.getItem('cv_rates')||'null');if(c0){apply(c0);draw()}}catch(e){}
