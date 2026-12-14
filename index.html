@@ -452,14 +452,15 @@ curl:{tr:'Para birimi',en:'Currency',ru:'Валюта',ar:'العملة',fr:'Dev
 curn:{tr:'Sadece $ ve ₺',en:'$ and ₺ only',ru:'Только $ и ₺',ar:'$ و ₺ فقط',fr:'$ et ₺ seulement'},
 sdt:{tr:'Siparişiniz hazır',en:'Your order is ready',ru:'Ваш заказ готов',ar:'طلبك جاهز',fr:'Votre commande est prête'},
 sdn:{tr:'Sipariş No: {0}',en:'Order No: {0}',ru:'Заказ №: {0}',ar:'رقم الطلب: {0}',fr:'Commande n° : {0}'},
+sd1b:{tr:'Sadece yazılı mesajı gönder',en:'Send text message only',ru:'Отправить только текст',ar:'إرسال الرسالة النصية فقط',fr:'Envoyer uniquement le texte'},
 sd1:{tr:'1) Sipariş mesajını WhatsApp\'ta gönderin',en:'1) Send the order message on WhatsApp',ru:'1) Отправьте сообщение с заказом в WhatsApp',ar:'1) أرسل رسالة الطلب عبر واتساب',fr:'1) Envoyez le message de commande sur WhatsApp'},
 sd2:{tr:'2) Model fotoğraflarını gönderin',en:'2) Send the model photos',ru:'2) Отправьте фото моделей',ar:'2) أرسل صور الموديلات',fr:'2) Envoyez les photos des modèles'},
 sdh:{tr:'WhatsApp\'ta bu numarayı seçin: {0}',en:'In WhatsApp, choose this number: {0}',ru:'В WhatsApp выберите этот номер: {0}',ar:'في واتساب اختر هذا الرقم: {0}',fr:'Dans WhatsApp, choisissez ce numéro : {0}'},
 shgo:{tr:'📤 {0} fotoğraflarını WhatsApp\'ta gönder',en:'📤 Send {0} photos on WhatsApp',ru:'📤 Отправить фото {0} в WhatsApp',ar:'📤 أرسل صور {0} عبر واتساب',fr:'📤 Envoyer les photos {0} sur WhatsApp'},
 shprep:{tr:'Fotoğraflar hazırlanıyor…',en:'Preparing photos…',ru:'Готовлю фото…',ar:'جارٍ تجهيز الصور…',fr:'Préparation des photos…'},
 sdp:{tr:'Fotoğraflar hazırlanıyor… {0}/{1}',en:'Preparing photos… {0}/{1}',ru:'Готовлю фото… {0}/{1}',ar:'جارٍ تجهيز الصور… {0}/{1}',fr:'Préparation des photos… {0}/{1}'},
-sdg:{tr:'📤 Gönder ({0} fotoğraf)',en:'📤 Send ({0} photos)',ru:'📤 Отправить ({0} фото)',ar:'📤 إرسال ({0} صورة)',fr:'📤 Envoyer ({0} photos)'},
-sdnote:{tr:'Her fotoğrafın altına model kodu yazılır.',en:'The model code is written under each photo.',ru:'Под каждым фото пишется код модели.',ar:'يُكتب رمز الموديل أسفل كل صورة.',fr:'Le code du modèle est écrit sous chaque photo.'},
+sdg:{tr:'📤 Siparişi fotoğraflarla WhatsApp\'a gönder ({0} fotoğraf)',en:'📤 Send order with photos to WhatsApp ({0} photos)',ru:'📤 Отправить заказ с фото в WhatsApp ({0} фото)',ar:'📤 أرسل الطلب مع الصور إلى واتساب ({0} صورة)',fr:'📤 Envoyer la commande avec photos sur WhatsApp ({0} photos)'},
+sdnote:{tr:'Her fotoğrafın altına model kodu ve foto numarası yazılır; sipariş yazısı da fotoğraflarla birlikte gider.',en:'The model code is written under each photo.',ru:'Под каждым фото пишется код модели.',ar:'يُكتب رمز الموديل أسفل كل صورة.',fr:'Le code du modèle est écrit sous chaque photo.'},
 homeb:{tr:'Ana sayfa',en:'Home',ru:'Главная',ar:'الرئيسية',fr:'Accueil'},
 hsearch:{tr:'🔍 Model kodunu yazın (örn. B0113)',en:'🔍 Type a model code (e.g. B0113)',ru:'🔍 Введите код модели (напр. B0113)',ar:'🔍 اكتب كود الموديل (مثال B0113)',fr:'🔍 Saisissez le code du modèle (ex. B0113)'},
 lk:{tr:'Beğen',en:'Like',ru:'Нравится',ar:'إعجاب',fr:'J\'aime'},
@@ -1181,27 +1182,26 @@ $('send').onclick=function(e){e.preventDefault();if(SENDING||!Object.keys(cart).
   var lk='';cartImgs().forEach(function(x){lk+='\n'+x.code+(x.i>=0?' (Foto '+(x.i+1)+')':'')+': '+new URL(x.u,location.href).href});
   var url=waUrl(lk?t+'\n\nGörseller:'+lk:t);
   try{localStorage.setItem('pkw_last',JSON.stringify({cart:cart,no:no,t:Date.now()}))}catch(x){}
-  var fs=SEND.im.map(function(u){return FR[u]}).filter(Boolean);
   SENDING=0;bt.style.opacity='';
-  if(!fs.length||!(navigator.canShare&&navigator.canShare({files:fs}))){location.href=url;return}
-  var SL=[];Object.keys(cart).map(cparse).filter(Boolean).forEach(function(x){var c=cart[x.k];if(c>0&&x.p&&(x.p.imgs||[]).length&&SL.map(function(y){return y.p.id}).indexOf(x.p.id)<0)SL.push({p:x.p})});
-  if(!SL.length){location.href=url;return}
-  var wn=waTo();
+  var IM=cartImgs();
+  var canF=false;try{canF=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.jpg',{type:'image/jpeg'})]}))}catch(x){}
+  if(!IM.length||!canF){location.href=url;return}
+  var wn=waTo(),full=t;
   fsheet(T('sdt'),(no?'<p style="font-weight:800;font-size:1.1rem;margin:0 0 10px">'+esc(T('sdn',[no]))+'</p>':'')+
-   '<a class="btn wa" id="sd1" target="_blank" rel="noopener" href="'+esc(url)+'" style="display:block;text-align:center;margin-bottom:10px;text-decoration:none">'+esc(T('sd1'))+'</a>'+
-   '<button type="button" class="btn pri" id="sd2" style="width:100%">'+esc(T('sd2'))+'</button>'+
-   '<p class="meta" style="margin-top:6px">'+esc(T('sdnote'))+'</p>'+
-   '<p class="meta" dir="ltr" style="margin-top:4px">'+esc(T('sdh',['+'+wn]))+'</p>');
-  var READY=null;
+   '<button type="button" class="btn wa" id="sd2" style="width:100%;margin-bottom:10px;font-weight:800">'+esc(T('sdp',[0,IM.length]))+'</button>'+
+   '<p class="meta" style="margin:0 0 4px">'+esc(T('sdnote'))+'</p>'+
+   '<p class="meta" dir="ltr" style="margin:0 0 14px">'+esc(T('sdh',['+'+wn]))+'</p>'+
+   '<a class="btn tg" id="sd1" target="_blank" rel="noopener" href="'+esc(url)+'" style="display:block;text-align:center;text-decoration:none">'+esc(T('sd1b'))+'</a>');
+  var READY=null,b2=$('sd2');b2.setAttribute('data-busy','1');
+  var out=[],i=0;
+  function step(){if(i>=IM.length){b2.removeAttribute('data-busy');if(out.length){READY=out;b2.textContent=T('sdg',[out.length])}else{b2.textContent=T('sd1b');b2.setAttribute('data-fail','1')}return}
+   var j=IM[i++];b2.textContent=T('sdp',[i,IM.length]);
+   capPhoto(j.u,j.code+(j.i>=0?'  ·  Foto '+(j.i+1):'')).then(function(bl){if(bl)out.push(new File([bl],j.code.replace(/\s/g,'')+(j.i>=0?'-foto'+(j.i+1):'')+'.jpg',{type:'image/jpeg'}))}).catch(function(){}).then(step)}
+  step();
   $('fb').onclick=function(e){var b=e.target.closest&&e.target.closest('#sd2');if(!b)return;
-   if(READY){try{navigator.share({files:READY,text:no?T('sdn',[no]):''}).catch(function(){})}catch(x){}return}
-   if(b.getAttribute('data-busy'))return;b.setAttribute('data-busy','1');
-   var jobs=[];SL.forEach(function(l){l.p.imgs.forEach(function(u,k){jobs.push({code:l.p.code,u:u,k:k+1})})});jobs=jobs.slice(0,30);
-   var out=[],i=0;
-   function step(){if(i>=jobs.length){READY=out;b.removeAttribute('data-busy');b.textContent=T('sdg',[out.length]);return}
-    b.textContent=T('sdp',[i+1,jobs.length]);var j=jobs[i++];
-    capPhoto(j.u,j.code).then(function(bl){if(bl)out.push(new File([bl],j.code.replace(/\s/g,'')+'-'+j.k+'.jpg',{type:'image/jpeg'}))}).catch(function(){}).then(step)}
-   step()}})};
+   if(b.getAttribute('data-fail')){location.href=url;return}
+   if(!READY)return;
+   try{navigator.share({files:READY,text:full}).catch(function(){})}catch(x){location.href=url}}})};
 /* gönderilecek KOPYANIN altına model kodu şeridi yazar; sitedeki asıl fotoğraf değişmez */
 function capPhoto(u,code){return fetch(u).then(function(r){return r.blob()}).then(function(bl){return (window.createImageBitmap?createImageBitmap(bl):new Promise(function(ok,no){var im=new Image(),ou=URL.createObjectURL(bl);im.onload=function(){ok(im)};im.onerror=no;im.src=ou}))}).then(function(im){
  var w=im.width,h=im.height,s=Math.min(1,1600/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);var sh=Math.max(56,Math.round(w*.12)),c=document.createElement('canvas');c.width=w;c.height=h+sh;var x=c.getContext('2d');
