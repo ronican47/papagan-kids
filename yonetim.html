@@ -30,7 +30,9 @@ html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
 .wrap{max-width:900px;margin:0 auto;padding:0 18px}
-nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:8px}
+@media(max-width:430px){nav .logo{font-size:.95rem;gap:7px;min-width:0}nav .lg{width:36px;height:36px}nav .logo small{letter-spacing:.06em}#langsel{max-width:78px;padding:9px 5px;font-size:.8rem}nav .btn{padding:8px 9px}}
+#homeb .hl{display:none;margin-inline-start:6px;font-size:.85rem}@media(min-width:470px){#homeb .hl{display:inline}}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem}.logo span{line-height:1.2}.logo small{display:block;font-weight:500;font-size:.68rem;letter-spacing:.12em;color:var(--muted)}
 .lg{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#000}
 .lg2{border-radius:50%;object-fit:cover;background:#000;display:block;width:120px;height:120px;margin-bottom:10px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
@@ -163,7 +165,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 18px 120px
 </head>
 <body>
 <div class="wrap">
-<nav><div class="logo"><img class="lg" alt="Papağan Kids Wear logo"><span>Papağan Kids Wear<small data-i="sub">İMALAT · TOPTAN</small></span></div><span style="display:flex;gap:6px"><button class="btn tg inst" data-i="insts">📲 İndir</button><span style="display:flex;gap:6px;align-items:center"><select id="langsel" aria-label="Language"></select><button class="btn tg" id="share" data-i="share">Paylaş</button></span></span></nav>
+<nav><div class="logo"><img class="lg" alt="Papağan Kids Wear logo"><span>Papağan Kids Wear<small data-i="sub">İMALAT · TOPTAN</small></span></div><span style="display:flex;gap:6px"><button class="btn tg inst" data-i="insts">📲 İndir</button><span style="display:flex;gap:6px;align-items:center"><button class="btn tg" id="homeb" aria-label="Ana sayfa" title="Ana sayfa" style="padding:8px 11px;font-size:1rem">🏠<span class="hl" data-i="homeb"></span></button><select id="langsel" aria-label="Language"></select><button class="btn tg" id="share" data-i="share">Paylaş</button></span></span></nav>
 <div class="rates" id="rates"></div>
 <section class="hero">
 <div class="lgw"><img class="lg2" alt="Papağan Kids Wear logo"><span class="lk" aria-hidden="true"><svg viewBox="0 0 64 64" width="100%" height="100%"><g stroke="#6b0a12" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M24 29c4-6 6-11 6-17 0-4 6-5 8-1 2 4 0 12-1 17h12c5 0 7 4 6 8l-3 14c-1 4-4 6-8 6H24z" fill="#e11d2e"/><rect x="8" y="28" width="16" height="28" rx="4" fill="#f5b800"/></g><path d="M31 44h14M32 50h12" stroke="#a8101c" stroke-width="2" stroke-linecap="round"/><path d="M33 17c1-3 3-3 4-1" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".7"/></svg></span><span class="tw" aria-hidden="true">✦</span></div><small data-i="only">YALNIZCA TOPTAN SATIŞ</small>
@@ -449,6 +451,7 @@ shprep:{tr:'Fotoğraflar hazırlanıyor…',en:'Preparing photos…',ru:'Гот�
 sdp:{tr:'Fotoğraflar hazırlanıyor… {0}/{1}',en:'Preparing photos… {0}/{1}',ru:'Готовлю фото… {0}/{1}',ar:'جارٍ تجهيز الصور… {0}/{1}',fr:'Préparation des photos… {0}/{1}'},
 sdg:{tr:'📤 Gönder ({0} fotoğraf)',en:'📤 Send ({0} photos)',ru:'📤 Отправить ({0} фото)',ar:'📤 إرسال ({0} صورة)',fr:'📤 Envoyer ({0} photos)'},
 sdnote:{tr:'Her fotoğrafın altına model kodu yazılır.',en:'The model code is written under each photo.',ru:'Под каждым фото пишется код модели.',ar:'يُكتب رمز الموديل أسفل كل صورة.',fr:'Le code du modèle est écrit sous chaque photo.'},
+homeb:{tr:'Ana sayfa',en:'Home',ru:'Главная',ar:'الرئيسية',fr:'Accueil'},
 hsearch:{tr:'🔍 Model kodunu yazın (örn. B0113)',en:'🔍 Type a model code (e.g. B0113)',ru:'🔍 Введите код модели (напр. B0113)',ar:'🔍 اكتب كود الموديل (مثال B0113)',fr:'🔍 Saisissez le code du modèle (ex. B0113)'},
 lk:{tr:'Beğen',en:'Like',ru:'Нравится',ar:'إعجاب',fr:'J\'aime'},
 cm:{tr:'Yorum',en:'Comments',ru:'Отзывы',ar:'تعليق',fr:'Avis'},
@@ -1100,7 +1103,7 @@ function admComments(){admPanel('💬 Yorumlar','<p class="meta">Yükleniyor…<
 
 /* ===== v3: beğendiklerim, renk filtresi, PDF, sipariş özeti, zoom, görüntülenme ===== */
 var COLF='';
-function renderColRow(){var el=$('colrow');if(!el)return;var set={};D.products.forEach(function(p){(p.colors||[]).forEach(function(c){set[c]=(set[c]||0)+1})});
+function renderColRow(){var el=$('colrow');if(!el)return;COLF='';el.innerHTML='';el.style.display='none';return;var set={};D.products.forEach(function(p){(p.colors||[]).forEach(function(c){set[c]=(set[c]||0)+1})});
  if(COLF&&!set[COLF])COLF='';var ks=Object.keys(set).sort(function(a,b){return set[b]-set[a]});
  if(!ks.length){el.innerHTML='';return}
  el.innerHTML='<button data-cf="" class="'+(COLF?'':'on')+'">'+esc(T('allc'))+'</button>'+ks.map(function(c){return '<button data-cf="'+esc(c)+'" class="'+(COLF===c?'on':'')+'"><i style="background:'+colHex(c)+'"></i>'+esc(colLabel(c))+'</button>'}).join('')}
@@ -1478,6 +1481,18 @@ var ta=0,ti=setInterval(function(){ta++;if(location.hash!=='#hakkimizda'||ta>40)
 try{renderCur()}catch(e){}
 })();
 
+/* ===== v15: ana sayfa düğmesi ===== */
+(function(){
+function goHome(){
+ try{var x=$('mpx');if($('mp')&&$('mp').classList.contains('on')&&x)x.click()}catch(e){}
+ try{var a=$('abc');if($('ab')&&$('ab').classList.contains('on')&&a)a.click()}catch(e){}
+ [].forEach.call(document.querySelectorAll('.sheet.on,#lb.on'),function(e){e.classList.remove('on')});
+ ['q','hq','age','gen','srt','typ'].forEach(function(i){var e=$(i);if(e)e.value=''});
+ try{CF='';COLF=''}catch(e){}
+ try{render();upd()}catch(e){}
+ window.scrollTo(0,0);setTimeout(function(){window.scrollTo(0,0)},450)}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#homeb');if(!b)return;e.preventDefault();goHome()});
+})();
 </script>
 </body>
 </html>
