@@ -699,10 +699,11 @@ function discPct(n){var r=0;TIERS.forEach(function(t){if(n>=t.min&&t.pct>r)r=t.p
 function promoTxt(){var e=document.getElementById('promo'),b=document.getElementById('promoT');if(!e||!TIERS.length)return;var mx=TIERS[TIERS.length-1].pct;if(b)b.textContent=T('disc',[mx]).toLocaleUpperCase(LANG==='tr'?'tr-TR':undefined);e.textContent=TIERS.map(function(t){return t.min===2?T('promo2',[t.pct]):T('promo',[t.min,t.pct]).replace(/^🎁\s*/,'')}).join(' · ')}
 promoTxt();
 function upd(){if(window.PLOADED)Object.keys(cart).forEach(function(id){if(!cparse(id))delete cart[id]});
- var n=0,pcs=0,h='',t='Merhaba, toptan sipariş vermek istiyorum:\n'+custLine()+orderWho(),sum=0;
+ var n=0,pcs=0,h='',t='Merhaba, toptan sipariş vermek istiyorum:\n'+custLine()+orderWho(),sum=0;var GL={},GO=[];
  Object.keys(cart).map(cparse).filter(Boolean).sort(function(a,b){return D.products.indexOf(a.p)-D.products.indexOf(b.p)||a.ci-b.ci}).forEach(function(x){var p=x.p,c=cart[x.k];if(!(c>0))return;var ii=x.ci>=0&&p.imgs&&p.imgs[x.ci]?x.ci:-1,col=ii>=0?T('photo')+' '+(ii+1):'';n+=c;pcs+=c*pk(p);var l=p.price*pk(p)*c;sum+=l;
   h+='<div class="line"><span>'+(ii>=0?'<img class="lth" src="'+esc(p.imgs[ii])+'" alt="">':'')+esc(p.code)+' · '+esc(p.name)+(ii>=0?' <b style="font-weight:700;white-space:nowrap">'+esc(col)+'</b>':'')+'<br><small>'+T('line',[n2(p.price*pk(p)),c*pk(p),n2(l)])+'</small></span><span class="qty"><button data-m="'+x.k+'">−</button><b>'+c+'</b><button data-p="'+x.k+'">+</button></span></div>';
-  t+='- '+p.code+(ii>=0?' (Foto '+(ii+1)+')':'')+': '+c+' paket ('+c*pk(p)+' adet) · '+n2(l)+' $\n'});
+  var g=GL[p.id];if(!g){g=GL[p.id]={p:p,c:0,l:0,f:[]};GO.push(g)}g.c+=c;g.l+=l;if(ii>=0)g.f.push((ii+1)+(c>1?' ×'+c:''))});
+ GO.forEach(function(g){t+='- '+g.p.code+': '+g.c+' paket ('+g.c*pk(g.p)+' adet) · '+n2(g.l)+' $'+(g.f.length?' — Foto '+g.f.join(', '):'')+'\n'});
  var pc=Math.max(discPct(n),CUST?CUST.pct:0),dv=sum*pc/100,net=sum-dv;
  if(n){t+='\nAra toplam: '+n2(sum)+' $';if(pc)t+='\nİndirim (%'+pc+'): -'+n2(dv)+' $';t+='\nTOPLAM: '+n2(net)+' $'}
  var os=$('osum');if(os)os.innerHTML=n?'<div class="osb">'+esc(T('osum',[n,pcs]))+'</div>':'';$('bar').style.display=n?'block':'none';document.body.classList.toggle('hasbar',!!n);try{repRender(n)}catch(e){}$('open').textContent=T('openb',[n]);
