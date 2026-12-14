@@ -683,7 +683,7 @@ function upd(){if(window.PLOADED)Object.keys(cart).forEach(function(id){if(!cpar
  if(n){t+='\nAra toplam: '+n2(sum)+' $';if(pc)t+='\nİndirim (%'+pc+'): -'+n2(dv)+' $';t+='\nTOPLAM: '+n2(net)+' $'}
  var os=$('osum');if(os)os.innerHTML=n?'<div class="osb">'+esc(T('osum',[n,pcs]))+'</div>':'';$('bar').style.display=n?'block':'none';document.body.classList.toggle('hasbar',!!n);try{repRender(n)}catch(e){}$('open').textContent=T('openb',[n]);
  $('lines').innerHTML=h||'<p class="meta">'+T('empty')+'</p>';var nx=TIERS.filter(function(t){return n<t.min&&t.pct>(CUST?CUST.pct:0)}).sort(function(a,b){return a.min-b.min})[0];
- $('tot').innerHTML=n?(pc?'<small style="display:block;font-weight:400">'+T('subt')+': '+n2(sum)+' $ · '+T('disc',[pc])+': −'+n2(dv)+' $</small>':'')+T('total')+': '+n2(net)+' $ ≈ '+tl(net)+' ₺'+fxs(net)+progHtml(n,nx,pc)+minHtml(n):'';
+ $('tot').innerHTML=n?(pc?'<small style="display:block;font-weight:400">'+T('subt')+': '+n2(sum)+' $ ≈ '+tl(sum)+' ₺ · '+T('disc',[pc])+': −'+n2(dv)+' $ ≈ −'+tl(dv)+' ₺</small>':'')+T('total')+': '+n2(net)+' $ ≈ '+tl(net)+' ₺'+fxs(net)+progHtml(n,nx,pc)+minHtml(n):'';
  var im=[],lk='';cartImgs().forEach(function(x){im.push(x.u);lk+='\n'+x.code+(x.i>=0?' (Foto '+(x.i+1)+')':'')+': '+new URL(x.u,location.href).href});
  SEND={t:t,im:im.slice(0,10)};prefetch(SEND.im);
  $('send').href=waUrl(lk?t+'\n\nGörseller:'+lk:t);if(!n)$('sheet').classList.remove('on');try{localStorage.setItem('pkw_cart',JSON.stringify(cart))}catch(e){}}
