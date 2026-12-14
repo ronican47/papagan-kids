@@ -1282,13 +1282,18 @@ function countryPick(){var dm=dialMap(),isos=Object.keys(dm);
 </script>
 <!-- ASISTAN:BASLA -->
 <style>
-#asfab{position:fixed;right:12px;bottom:66px;z-index:24;background:var(--accent);color:#fff;border:0;border-radius:99px;padding:11px 16px;font-weight:800;font-size:.9rem;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28)}
-body.hasbar #asfab{bottom:136px}
-#asnew{position:fixed;right:12px;bottom:118px;z-index:24;max-width:260px;background:var(--card);color:var(--text);border:1px solid var(--accent);border-radius:14px;padding:8px 30px 8px 12px;font-size:.85rem;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer;display:none}
-body.hasbar #asnew{bottom:188px}
+#asfab{position:fixed;left:0;top:0;z-index:24;width:64px;height:76px;padding:0;border:0;background:none;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 4px 8px rgba(0,0,0,.28))}
+#asfab.drag{cursor:grabbing;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
+#asfab svg{width:64px;height:64px;display:block;animation:asbob 2.6s ease-in-out infinite}
+#asfab.drag svg{animation:none;transform:scale(1.08) rotate(-6deg)}
+#asfab .rbe{animation:asblink 4s infinite;transform-origin:center;transform-box:fill-box}
+#asfab span{position:absolute;left:50%;bottom:0;transform:translateX(-50%);background:var(--accent);color:#fff;font:800 .68rem/1 inherit;font-family:inherit;padding:3px 7px;border-radius:99px;white-space:nowrap}
+@keyframes asbob{50%{transform:translateY(-4px)}}
+@keyframes asblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){#asfab svg,#asfab .rbe{animation:none}}
+#asnew{position:fixed;left:0;top:0;z-index:24;max-width:240px;background:var(--card);color:var(--text);border:1px solid var(--accent);border-radius:14px;padding:8px 30px 8px 12px;font-size:.85rem;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer;display:none}
 #asnew.on{display:block}
 #asnew i{position:absolute;top:4px;right:8px;font-style:normal;opacity:.6;padding:2px 4px}
-[dir=rtl] #asfab,[dir=rtl] #asnew{right:auto;left:12px}
 #asw{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:29;display:none;align-items:flex-end;justify-content:center}
 #asw.on{display:flex}
 .asdot{display:inline-block;letter-spacing:2px;animation:asd 1s infinite}
@@ -1343,7 +1348,8 @@ body.hasbar #asnew{bottom:188px}
 (function(){
 function D5(a){return {tr:a[0],en:a[1],ru:a[2],ar:a[3],fr:a[4]}}
 var TX={
-as_fab:['✨ Asistan','✨ Assistant','✨ Помощник','✨ المساعد','✨ Assistant'],
+as_fab:['Asistan','Assistant','Помощник','المساعد','Assistant'],
+as_fabt:['Asistana sorun · sürükleyip taşıyabilirsiniz','Ask the assistant · drag to move','Спросите помощника · можно перетащить','اسأل المساعد · يمكنك سحبه','Demandez à l\'assistant · faites-le glisser'],
 as_title:['Papağan Asistan','Papağan Assistant','Помощник Papağan','مساعد Papağan','Assistant Papağan'],
 as_ph:['Örn: 3 yaş kız için kışlık ne var?','E.g. winter clothes for a 3-year-old girl?','Напр.: что есть зимнее для девочки 3 лет?','مثال: ملابس شتوية لبنت عمرها 3 سنوات؟','Ex. : vêtements d\'hiver pour une fille de 3 ans ?'],
 as_hi:['Merhaba! 👋 Model bulmada, beden seçiminde ve siparişte yardımcı olabilirim. Ne arıyorsunuz?','Hello! 👋 I can help you find models, choose sizes and place your order. What are you looking for?','Здравствуйте! 👋 Помогу подобрать модели, размер и оформить заказ. Что вы ищете?','مرحبًا! 👋 يمكنني مساعدتك في العثور على الموديلات واختيار المقاس وإتمام الطلب. عمّ تبحث؟','Bonjour ! 👋 Je peux vous aider à trouver des modèles, choisir la taille et passer commande. Que cherchez-vous ?'],
@@ -1441,19 +1447,38 @@ function priceTxt(p){return (typeof pw==='function'?pw(p.price):n2(p.price)+' $'
 function ageTxt(p){if(p.ageTxt)return esc(p.ageTxt);return p.max?T('yrs',[(+p.min||0)+'–'+p.max]):''}
 
 /* ---------- arayüz ---------- */
-var fab=document.createElement('button');fab.id='asfab';fab.type='button';document.body.appendChild(fab);
+var fab=document.createElement('button');fab.id='asfab';fab.type='button';fab.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><line x1="32" y1="4" x2="32" y2="13" stroke="#5a4a3f" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="5" r="4" fill="#ffd43b"/><rect x="6" y="22" width="6" height="14" rx="3" fill="#c94f0a"/><rect x="52" y="22" width="6" height="14" rx="3" fill="#c94f0a"/><rect x="10" y="12" width="44" height="34" rx="13" fill="#e8590c"/><rect x="16" y="18" width="32" height="22" rx="9" fill="#fff6ee"/><g class="rbe"><circle cx="25" cy="28" r="4" fill="#2a2420"/><circle cx="39" cy="28" r="4" fill="#2a2420"/></g><circle cx="26.3" cy="26.6" r="1.3" fill="#fff"/><circle cx="40.3" cy="26.6" r="1.3" fill="#fff"/><path d="M26 34q6 4 12 0" stroke="#2a2420" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="19" cy="34" r="2.4" fill="#ffb8a0"/><circle cx="45" cy="34" r="2.4" fill="#ffb8a0"/><rect x="20" y="47" width="24" height="12" rx="5" fill="#e8590c"/><circle cx="32" cy="53" r="3" fill="#ffd43b"/></svg><span></span>';document.body.appendChild(fab);
 var nb=document.createElement('div');nb.id='asnew';nb.innerHTML='<span></span><i data-as-nx>✕</i>';document.body.appendChild(nb);
 var W=document.createElement('div');W.id='asw';
 W.innerHTML='<div class="asp0"><div class="ash"><b id="ast"></b><button type="button" id="asx" aria-label="close">✕</button></div><div id="asm"></div><div id="asq"></div><form id="asf" autocomplete="off"><button type="button" id="asph" aria-label="photo">📷</button><input id="asi" dir="auto" enterkeyhint="send"><button class="p" type="submit" aria-label="send">➤</button></form><input type="file" id="asfile" accept="image/*" hidden></div>';
 document.body.appendChild(W);
 var M=W.querySelector('#asm'),started=false;
-function labels(){fab.textContent=T('as_fab');$('ast').textContent=T('as_title');$('asi').placeholder=T('as_ph');
+function labels(){fab.lastChild.textContent=T('as_fab');fab.setAttribute('aria-label',T('as_fabt'));fab.title=T('as_fabt');$('ast').textContent=T('as_title');$('asi').placeholder=T('as_ph');
  $('asq').innerHTML=['as_c1','as_c2','as_c3','as_c4','as_c7','as_c5','as_c6'].map(function(k){return '<button type="button" data-as-chip="'+k+'">'+esc(T(k))+'</button>'}).join('')}
 labels();
 var _sl=setLang;setLang=function(l){_sl(l);labels();checkNew()};
 function open(){W.classList.add('on');if(!started){started=true;bot(esc(T('as_hi')))}setTimeout(function(){M.scrollTop=M.scrollHeight},30)}
 function close(){W.classList.remove('on')}
-fab.onclick=open;$('asx').onclick=close;W.addEventListener('click',function(e){if(e.target===W)close()});
+/* robot: sürüklenebilir; konum bu cihazda hatırlanır. Kısa dokunuş sohbeti açar. */
+var RW=64,RH=76,RP=null;
+function rbBounds(){var bar=document.body.classList.contains('hasbar')?76:8;return {w:window.innerWidth,h:window.innerHeight,maxX:window.innerWidth-RW-6,maxY:window.innerHeight-RH-bar}}
+function rbDefault(){var b=rbBounds(),rtl=document.documentElement.dir==='rtl';return {x:rtl?12:b.maxX-6,y:b.maxY-70}}
+function rbPlace(x,y){var b=rbBounds();x=Math.max(6,Math.min(b.maxX,x));y=Math.max(6,Math.min(b.maxY,y));fab.style.left=x+'px';fab.style.top=y+'px';
+ /* yeni gelen uyarısı robotun yanında */
+ var nw=Math.min(240,b.w-24),nx=x+RW/2>b.w/2?Math.max(12,x+RW-nw):Math.min(b.w-nw-12,x);nb.style.maxWidth=nw+'px';nb.style.left=nx+'px';
+ nb.style.top='';nb.style.bottom='';if(y>110)nb.style.bottom=(b.h-y+6)+'px';else nb.style.top=(y+RH+6)+'px';return {x:x,y:y}}
+function rbRestore(){var s=ls('pkw_robot'),b=rbBounds(),d;if(s&&s.fx!=null)d={x:s.fx*b.w,y:s.fy*b.h};else d=rbDefault();RP=rbPlace(d.x,d.y)}
+function rbSave(){var b=rbBounds();ls('pkw_robot',{fx:RP.x/b.w,fy:RP.y/b.h})}
+rbRestore();window.addEventListener('resize',rbRestore);
+try{new MutationObserver(function(){RP=rbPlace(RP.x,RP.y)}).observe(document.body,{attributes:true,attributeFilter:['class']})}catch(e){}
+var DR=null;
+fab.addEventListener('pointerdown',function(e){if(e.button>0)return;DR={sx:e.clientX,sy:e.clientY,ox:RP.x,oy:RP.y,moved:false};try{fab.setPointerCapture(e.pointerId)}catch(x){}});
+fab.addEventListener('pointermove',function(e){if(!DR)return;var dx=e.clientX-DR.sx,dy=e.clientY-DR.sy;if(!DR.moved&&Math.abs(dx)+Math.abs(dy)<7)return;
+ if(!DR.moved){DR.moved=true;fab.classList.add('drag')}e.preventDefault();RP=rbPlace(DR.ox+dx,DR.oy+dy)});
+function rbEnd(e){if(!DR)return;var m=DR.moved;DR=null;fab.classList.remove('drag');if(m){rbSave();fab._skip=1;setTimeout(function(){fab._skip=0},60)}}
+fab.addEventListener('pointerup',rbEnd);fab.addEventListener('pointercancel',rbEnd);
+fab.addEventListener('keydown',function(e){var k={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];if(!k)return;e.preventDefault();RP=rbPlace(RP.x+k[0],RP.y+k[1]);rbSave()});
+fab.onclick=function(){if(fab._skip)return;open()};$('asx').onclick=close;W.addEventListener('click',function(e){if(e.target===W)close()});
 function add(html,who){var d=document.createElement('div');d.className='asg '+(who||'b');d.innerHTML='<div'+(who==='w'?' class="wide"':'')+' dir="auto">'+html+'</div>';
  if(who==='w')d.className='asg b';M.appendChild(d);M.scrollTop=M.scrollHeight;return d.firstChild}
 function bot(h){return add(h,'b')}
