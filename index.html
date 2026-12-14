@@ -159,6 +159,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 18px 120px
 .dtag{display:block;margin:8px 0 2px;padding:6px 8px;border-radius:10px;background:#fff0e0;color:#d9480f;font-weight:800;font-size:.74rem;line-height:1.25;text-align:center}
 .hs input{width:100%;padding:14px 16px;border-radius:14px;border:2px solid #f0c9a8;background:var(--card);color:var(--text);font-size:1.05rem;margin:0 0 14px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
 .cml{max-height:38vh;overflow:auto}.cmi{padding:8px 0;border-bottom:1px solid var(--line)}.cmi p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.cmi small{color:var(--muted)}
+.promo{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 auto 14px;max-width:520px;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#e11d2e,#ff6b2c);color:#fff;text-align:center;box-shadow:0 6px 18px rgba(225,29,46,.35);animation:prp 2.4s ease-in-out infinite}.promo b{font-size:1.6rem;font-weight:900;letter-spacing:.5px;line-height:1.1}.promo span{font-size:.95rem;font-weight:700;opacity:.95}@keyframes prp{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}@media (prefers-reduced-motion:reduce){.promo{animation:none}}
 </style>
 </head>
 <body>
@@ -169,7 +170,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 18px 120px
 <div class="lgw"><img class="lg2" alt="Papağan Kids Wear logo"><span class="lk" aria-hidden="true"><svg viewBox="0 0 64 64" width="100%" height="100%"><g stroke="#6b0a12" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M24 29c4-6 6-11 6-17 0-4 6-5 8-1 2 4 0 12-1 17h12c5 0 7 4 6 8l-3 14c-1 4-4 6-8 6H24z" fill="#e11d2e"/><rect x="8" y="28" width="16" height="28" rx="4" fill="#f5b800"/></g><path d="M31 44h14M32 50h12" stroke="#a8101c" stroke-width="2" stroke-linecap="round"/><path d="M33 17c1-3 3-3 4-1" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".7"/></svg></span><span class="tw" aria-hidden="true">✦</span></div><small data-i="only">YALNIZCA TOPTAN SATIŞ</small>
 <h1 data-i="h1">İMALAT TOPTAN SATIŞ MAĞAZASI</h1><div class="mit"><b data-i="mit">Made in Turkey</b><svg width="26" height="17" viewBox="0 0 30 20" aria-hidden="true" style="border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15)"><rect width="30" height="20" fill="#E30A17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.4" cy="10" r="4" fill="#E30A17"/><path fill="#fff" d="M16.5 10l4.3-1.4-2.7 3.7v-4.6l2.7 3.7z"/></svg></div><div class="trt" id="trt"></div>
 <p data-i="hp">Güncel modeller, adet ve paket fiyatları, bedenler tek sayfada.</p>
-<p id="promo" style="display:none"></p><p id="cb" style="display:none;margin:0 0 14px;font-weight:700;color:var(--wa)"></p><div class="hs"><input id="hq" type="search" inputmode="search" autocomplete="off" placeholder="🔍 Model kodunu yazın (örn. B0113)" data-ip="hsearch" aria-label="Search"></div><div class="row"><a class="btn pri" href="#katalog" data-i="view">Modelleri gör</a><button class="btn tg" id="fol" data-i="follow">⭐ Sayfayı takip et</button><button class="btn tg" id="nfy" data-i="nfy">🔔 Yeni modelden haber ver</button><button class="btn tg inst" data-i="inst">📲 Uygulamayı İndir</button></div><p class="meta" id="vis" style="margin:12px 0 0;font-size:.9rem;font-weight:700"></p>
+<div class="promo" id="promoBox"><b id="promoT">🎁 %20 İNDİRİM</b><span id="promo">İkinci paketi sepete ekle, %20 indirimi kazan</span></div><p id="cb" style="display:none;margin:0 0 14px;font-weight:700;color:var(--wa)"></p><div class="hs"><input id="hq" type="search" inputmode="search" autocomplete="off" placeholder="🔍 Model kodunu yazın (örn. B0113)" data-ip="hsearch" aria-label="Search"></div><div class="row"><a class="btn pri" href="#katalog" data-i="view">Modelleri gör</a><button class="btn tg" id="fol" data-i="follow">⭐ Sayfayı takip et</button><button class="btn tg" id="nfy" data-i="nfy">🔔 Yeni modelden haber ver</button><button class="btn tg inst" data-i="inst">📲 Uygulamayı İndir</button></div><p class="meta" id="vis" style="margin:12px 0 0;font-size:.9rem;font-weight:700"></p>
 </section>
 <div class="soc" id="soc"></div>
 <div class="colls" id="colls"></div><div id="repw"></div><div class="ns" id="newstrip"></div><h2 id="katalog" data-i="models">Modeller</h2>
@@ -232,6 +233,7 @@ agepc:{tr:'Yaş {0}–{1} · {2} parça',en:'Age {0}–{1} · {2} pieces',ru:'В
 parts:{tr:'Parçalar',en:'Pieces',ru:'Состав',ar:'القطع',fr:'Pièces'},
 addo:{tr:'Siparişe ekle',en:'Add to order',ru:'Добавить в заказ',ar:'أضف إلى الطلب',fr:'Ajouter à la commande'},
 cnt:{tr:'{0} model',en:'{0} models',ru:'Моделей: {0}',ar:'{0} موديل',fr:'{0} modèles'},
+promo2:{tr:'İkinci paketi sepete ekle, %{0} indirimi kazan',en:'Add a second pack to your cart, get {0}% off',ru:'Добавьте вторую упаковку в корзину — получите скидку {0}%',ar:'أضف العبوة الثانية إلى السلة واحصل على خصم {0}%',fr:'Ajoutez un deuxième lot au panier, gagnez {0} % de remise'},
 promo:{tr:'🎁 {0} paket ve üzeri alımda tüm ürünlerde %{1} indirim',en:'🎁 {1}% off everything when you buy {0} packs or more',ru:'🎁 Скидка {1}% на всё при покупке от {0} упаковок',ar:'🎁 خصم {1}% على جميع المنتجات عند شراء {0} عبوات أو أكثر',fr:'🎁 {1} % de remise sur tout dès {0} lots achetés'},
 line:{tr:'{0} $ / paket · {1} adet = {2} $',en:'{0} $ / pack · {1} pcs = {2} $',ru:'{0} $ / упак. · {1} шт. = {2} $',ar:'{0} $ / عبوة · {1} قطعة = {2} $',fr:'{0} $ / lot · {1} pcs = {2} $'},
 empty:{tr:'Sepet boş.',en:'Your cart is empty.',ru:'Корзина пуста.',ar:'السلة فارغة.',fr:'Votre panier est vide.'},
@@ -680,7 +682,7 @@ function prefetch(us){us.forEach(function(u,k){if(u in FR)return;FR[u]=null;fetc
 /* indirim kademeleri: min = sepetteki toplam paket sayisi, pct = tum sepete indirim yuzdesi. Yeni kademe eklemek icin satir ekleyin. */
 var TIERS=[{min:2,pct:20}];
 function discPct(n){var r=0;TIERS.forEach(function(t){if(n>=t.min&&t.pct>r)r=t.pct});return r}
-function promoTxt(){var e=document.getElementById('promo');if(e)e.textContent=TIERS.map(function(t){return T('promo',[t.min,t.pct])}).join(' · ')}
+function promoTxt(){var e=document.getElementById('promo'),b=document.getElementById('promoT');if(!e||!TIERS.length)return;var mx=TIERS[TIERS.length-1].pct;if(b)b.textContent=T('disc',[mx]).toLocaleUpperCase(LANG==='tr'?'tr-TR':undefined);e.textContent=TIERS.map(function(t){return t.min===2?T('promo2',[t.pct]):T('promo',[t.min,t.pct]).replace(/^🎁\s*/,'')}).join(' · ')}
 promoTxt();
 function upd(){if(window.PLOADED)Object.keys(cart).forEach(function(id){if(!cparse(id))delete cart[id]});
  var n=0,pcs=0,h='',t='Merhaba, toptan sipariş vermek istiyorum:\n'+custLine()+orderWho(),sum=0;
