@@ -661,7 +661,7 @@ function card(p){
  return '<article class="card'+(p.stock==='out'?' soldout':'')+'" data-pid="'+p.id+'">'+ph+'<div class="body"><div class="code">'+T('codel')+' '+esc(p.code)+(gnd(p)?' · '+GL[gnd(p)]:'')+'</div>'+
  '<div class="pr"><div><span>'+T('unitp')+'</span><span><b>'+pw(p.price)+'</b> <em>≈ '+tl(cp(p.price))+' ₺'+fxs(cp(p.price))+'</em></span></div>'+
  '<div><span>'+T('packp',[pk(p)])+'</span><span><b>'+pw(p.price*pk(p))+'</b> <em>≈ '+tl(cp(p.price*pk(p)))+' ₺'+fxs(cp(p.price*pk(p)))+'</em></span></div></div>'+
- '<div class="meta">'+ageLine(p)+'</div>'+
+ '<div class="meta">'+ageLine(p)+'</div>'+((p.sizes&&p.sizes.length)?'<div class="sizes">'+p.sizes.map(function(z){return '<i>'+esc(z)+'</i>'}).join('')+'</div>':'')+
  '<div class="act"><button class="btn pri" data-add="'+p.id+'"'+(p.stock==='out'?' disabled':'')+'>'+(p.stock==='out'?T('soldout'):T('addo'))+'</button><button class="btn wa" data-wa="'+p.id+'">WhatsApp</button></div>'+socBtn(p)+'</div></article>'}
 function render(){
  try{fillSel()}catch(e){}
