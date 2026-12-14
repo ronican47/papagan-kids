@@ -604,7 +604,7 @@ function ageLine(p){if(p.ageTxt)return p.pieces?T('agepx',[p.ageTxt,p.pieces]):p
 function progHtml(n,nx,pc){if(nx){var w=Math.max(6,Math.min(100,Math.round(n/nx.min*100)));return '<div class="pgb"><i style="width:'+w+'%"></i></div><small style="display:block;font-weight:700;color:var(--wa)">'+T('more',[nx.min-n,nx.pct])+'</small>'}
  return pc&&n?'<small style="display:block;font-weight:700;color:var(--wa)">'+T('pgok',[pc])+'</small>':''}
 function lastOrder(){try{var o=JSON.parse(localStorage.getItem('pkw_last')||'null');return o&&o.cart&&Object.keys(o.cart).length?o:null}catch(e){return null}}
-function repRender(n){var el=document.getElementById('repw');if(!el)return;var o=lastOrder();
+function repRender(n){var el=document.getElementById('repw');if(!el)return;el.innerHTML='';return;var o=lastOrder();
  if(!o||n>0){el.innerHTML='';return}
  el.innerHTML='<div class="repw"><button type="button" id="repb">'+esc(T('rep',[o.no||new Date(o.t||Date.now()).toLocaleDateString(LOC())]))+'</button></div>'}
 
