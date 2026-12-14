@@ -228,7 +228,10 @@ function ensureCur(k){
 
 /* ---- canlı kur: her açılışta, sayfaya dönünce ve 10 dakikada bir ---- */
 function fmtTime(){try{return new Date().toLocaleTimeString(L==='ar'?'ar-u-nu-latn':L,{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
-function setRates(R,date){rates=R;rdate=date;ensureCur(LOCAL);if(MINI&&typeof mopts==='function'){mopts(F,mf);mopts(TO,mt)}drawChips();draw()}
+var PR=null; // sayfanın üstündeki kur kutularının değerleri (TL)
+function applyPR(R){if(!PR||!R||!(PR.usd>0))return;R.TRY=PR.usd;if(PR.eur>0)R.EUR=PR.usd/PR.eur;if(PR.gold>0)R.GAU=PR.usd/PR.gold}
+window.addEventListener('message',function(e){var d=e.data;if(!d||!d.cvRates||e.source!==parent)return;PR=d.cvRates;if(rates){applyPR(rates);if(MINI&&F){mopts(F,mf);mopts(TO,mt)}drawChips();draw()}});
+function setRates(R,date){applyPR(R);rates=R;rdate=date;ensureCur(LOCAL);if(MINI&&typeof mopts==='function'){mopts(F,mf);mopts(TO,mt)}drawChips();draw()}
 function getJSON(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})}
 function fxPrimary(){return getJSON('https://open.er-api.com/v6/latest/USD').then(function(j){var x=j&&j.rates;if(!x||!x.TRY)throw 0;var R={};for(var k in x)R[k]=x[k];if(x.XAU)R.GAU=x.XAU*31.1034768;return R})}
 function fxBackup(i){var U=['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json','https://latest.currency-api.pages.dev/v1/currencies/usd.min.json'];i=i||0;if(i>=U.length)return Promise.reject(0);
@@ -276,7 +279,7 @@ try{var c0=JSON.parse(localStorage.getItem('cv_r2')||'null');if(c0&&c0.r){setRat
 load();
 setInterval(function(){if(!document.hidden)load()},600000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
-if(MINI&&parent!==window){var ph=0;function ps(){var h=document.documentElement.scrollHeight;if(h!==ph){ph=h;parent.postMessage({cvH:h},'*')}}
+if(MINI&&parent!==window){try{parent.postMessage({cvReady:1},'*')}catch(e){}var ph=0;function ps(){var h=document.documentElement.scrollHeight;if(h!==ph){ph=h;parent.postMessage({cvH:h},'*')}}
  try{new ResizeObserver(ps).observe(document.body)}catch(e){setInterval(ps,500)}ps()}
 if(!MINI&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script>
