@@ -24,7 +24,7 @@ header img{width:40px;height:40px;border-radius:50%;background:#000}
 header h1{font-size:1.25rem;margin:0;font-weight:800}
 header a{margin-inline-start:auto;color:var(--accent);font-weight:600;text-decoration:none;font-size:.9rem}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;max-height:212px;overflow:auto}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px;max-height:212px;overflow:auto}
 .chips button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:10px 4px;font:inherit;font-weight:700;font-size:.95rem;cursor:pointer}
 .chips button small{display:block;font-weight:500;font-size:.66rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -42,6 +42,20 @@ header a{margin-inline-start:auto;color:var(--accent);font-weight:600;text-decor
 .rates{margin-top:14px;font-size:.85rem;color:var(--muted);line-height:1.6}
 .rates b{color:var(--text)}
 .err{color:#c92a2a}
+.mini body,html.mini{background:transparent}
+.mini body{padding:0}
+.mini header{display:none}
+.mini .box{padding:10px;border-radius:14px}
+.mini .inrow input{font-size:1.5rem;padding:4px 0}
+.mini .chips{max-height:150px}
+.mini .chips button{padding:7px 2px;font-size:.85rem}
+.mini .res{grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.mini .r{padding:9px 10px;border-radius:12px;flex-direction:column;align-items:flex-start;gap:2px}
+.mini .r .n{font-size:1.1rem}
+.mini .r .c{text-align:start;font-size:.8rem}
+.mini .r .c small{font-size:.68rem}
+.mini .rates{margin-top:8px;font-size:.75rem}
+.more{grid-column:1/-1;border:0;background:var(--chip);color:var(--accent);border-radius:10px;padding:9px;font:inherit;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -90,13 +104,14 @@ var CUR={
 };
 var ORDER=Object.keys(CUR);
 var T={
- tr:{title:'Para Çevirici',cat:'Katalog →',upd:'Kur tarihi',gold:'Altın: uluslararası ons fiyatından gram hesabı, kuyumcu fiyatı biraz farklı olabilir.',err:'Kur alınamadı, internet bağlantınızı kontrol edin.',old:'Son kaydedilen kur gösteriliyor.',tap:'Bir sonuca dokunursanız o birime geçer.'},
- en:{title:'Currency Converter',cat:'Catalog →',upd:'Rate date',gold:'Gold: per gram, from the international ounce price; local jeweller prices may differ.',err:'Could not load rates. Check your connection.',old:'Showing last saved rates.',tap:'Tap a result to switch to that currency.'},
- fr:{title:'Convertisseur',cat:'Catalogue →',upd:'Date du taux',gold:'Or : prix au gramme d\'après le cours international de l\'once ; le prix local peut varier.',err:'Taux indisponibles. Vérifiez votre connexion.',old:'Derniers taux enregistrés.',tap:'Touchez un résultat pour changer de devise.'},
- ru:{title:'Конвертер валют',cat:'Каталог →',upd:'Дата курса',gold:'Золото: цена за грамм по мировой цене унции; у ювелиров может отличаться.',err:'Не удалось загрузить курс. Проверьте интернет.',old:'Показан последний сохранённый курс.',tap:'Нажмите на результат, чтобы выбрать эту валюту.'},
- ar:{title:'محول العملات',cat:'← الكتالوج',upd:'تاريخ السعر',gold:'الذهب: سعر الغرام من سعر الأونصة العالمي، وقد يختلف سعر الصائغ.',err:'تعذر تحميل الأسعار. تحقق من الاتصال.',old:'يتم عرض آخر سعر محفوظ.',tap:'اضغط على نتيجة للتحويل إلى تلك العملة.'}
+ tr:{more:'Tüm paralar ▾',less:'Daha az ▴',title:'Para Çevirici',cat:'Katalog →',upd:'Kur tarihi',gold:'Altın: uluslararası ons fiyatından gram hesabı, kuyumcu fiyatı biraz farklı olabilir.',err:'Kur alınamadı, internet bağlantınızı kontrol edin.',old:'Son kaydedilen kur gösteriliyor.',tap:'Bir sonuca dokunursanız o birime geçer.'},
+ en:{more:'All currencies ▾',less:'Less ▴',title:'Currency Converter',cat:'Catalog →',upd:'Rate date',gold:'Gold: per gram, from the international ounce price; local jeweller prices may differ.',err:'Could not load rates. Check your connection.',old:'Showing last saved rates.',tap:'Tap a result to switch to that currency.'},
+ fr:{more:'Toutes les devises ▾',less:'Moins ▴',title:'Convertisseur',cat:'Catalogue →',upd:'Date du taux',gold:'Or : prix au gramme d\'après le cours international de l\'once ; le prix local peut varier.',err:'Taux indisponibles. Vérifiez votre connexion.',old:'Derniers taux enregistrés.',tap:'Touchez un résultat pour changer de devise.'},
+ ru:{more:'Все валюты ▾',less:'Свернуть ▴',title:'Конвертер валют',cat:'Каталог →',upd:'Дата курса',gold:'Золото: цена за грамм по мировой цене унции; у ювелиров может отличаться.',err:'Не удалось загрузить курс. Проверьте интернет.',old:'Показан последний сохранённый курс.',tap:'Нажмите на результат, чтобы выбрать эту валюту.'},
+ ar:{more:'كل العملات ▾',less:'أقل ▴',title:'محول العملات',cat:'← الكتالوج',upd:'تاريخ السعر',gold:'الذهب: سعر الغرام من سعر الأونصة العالمي، وقد يختلف سعر الصائغ.',err:'تعذر تحميل الأسعار. تحقق من الاتصال.',old:'يتم عرض آخر سعر محفوظ.',tap:'اضغط على نتيجة للتحويل إلى تلك العملة.'}
 };
-var L=(function(){var l=String(navigator.language||'tr').slice(0,2).toLowerCase();return T[l]?l:'en'})();
+var QS=new URLSearchParams(location.search);var MINI=QS.get('mini')==='1';if(MINI)document.documentElement.className='mini';var showAll=false;
+var L=(function(){var l=String(QS.get('lang')||navigator.language||'tr').slice(0,2).toLowerCase();return T[l]?l:'en'})();
 if(L==='ar'){document.documentElement.dir='rtl'}
 document.documentElement.lang=L;
 var t=T[L];
@@ -132,22 +147,23 @@ function drawChips(){
 function draw(){
  var box=document.getElementById('res');
  if(!rates){box.innerHTML='';return}
- var v=parseAmt(document.getElementById('amt').value),h='';
- ORDER.forEach(function(k){if(k===from||!rates[k])return;
+ var v=parseAmt(document.getElementById('amt').value),h='',cnt=0,LIM=MINI&&!showAll?6:99;
+ ORDER.forEach(function(k){if(k===from||!rates[k])return;if(++cnt>LIM)return;
   var r=conv(v,from,k);var d=dec(k,r);
   h+='<div class="r" data-k="'+k+'"><div class="n">'+nf(r,d)+'</div><div class="c">'+CUR[k].sym+' '+CUR[k].flag+' '+CUR[k].short+'<small>'+CUR[k].nm+'</small></div></div>'});
+ if(MINI)h+='<button class="more" id="more">'+(showAll?t.less:t.more)+'</button>';
  box.innerHTML=h;
  var g=conv(1,'GAU','TRY');
  document.getElementById('rates').innerHTML=
   '<b>1 $ = '+nf(rates.TRY,2)+' ₺</b> · <b>1 € = '+nf(conv(1,'EUR','TRY'),2)+' ₺</b> · <b>1 gr altın = '+nf(g,0)+' ₺</b><br>1 $ = '+nf(rates.NGN,0)+' ₦ · '+nf(rates.KES,2)+' KSh · '+nf(rates.XOF,0)+' CFA · '+nf(rates.RUB,2)+' ₽<br>'+
-  t.upd+': '+rdate+(stale?' · <span class="err">'+t.old+'</span>':'')+'<br>'+t.gold+'<br>'+t.tap;
+  t.upd+': '+rdate+(stale?' · <span class="err">'+t.old+'</span>':'')+'<br>'+t.gold+(MINI?'':'<br>'+t.tap);
 }
 document.getElementById('chips').onclick=function(e){var b=e.target.closest('button');if(!b)return;
  var k=b.getAttribute('data-k');if(k===from)return;
  if(rates){var v=parseAmt(document.getElementById('amt').value);var nv=conv(v,from,k);document.getElementById('amt').value=String(+nv.toFixed(k==='GAU'?3:2)).replace('.',',')}
  from=k;try{localStorage.setItem('cv_from',k)}catch(e){}drawChips();draw()};
 document.getElementById('quick').onclick=function(e){var b=e.target.closest('button');if(!b)return;document.getElementById('amt').value=b.getAttribute('data-q');draw()};
-document.getElementById('res').onclick=function(e){var r=e.target.closest('.r');if(!r)return;
+document.getElementById('res').onclick=function(e){if(e.target.id==='more'){showAll=!showAll;draw();return}var r=e.target.closest('.r');if(!r)return;
  var k=r.getAttribute('data-k');var v=parseAmt(document.getElementById('amt').value);
  document.getElementById('amt').value=String(+conv(v,from,k).toFixed(k==='GAU'?3:2)).replace('.',',');
  from=k;try{localStorage.setItem('cv_from',k)}catch(e){}drawChips();draw()};
@@ -175,7 +191,9 @@ drawChips();
 try{var c0=JSON.parse(localStorage.getItem('cv_rates')||'null');if(c0){apply(c0);draw()}}catch(e){}
 load(0);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)load(0)});
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+if(MINI&&parent!==window){var ph=0;function ps(){var h=document.documentElement.scrollHeight;if(h!==ph){ph=h;parent.postMessage({cvH:h},'*')}}
+ try{new ResizeObserver(ps).observe(document.body)}catch(e){setInterval(ps,500)}ps()}
+if(!MINI&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script>
 </body>
 </html>
