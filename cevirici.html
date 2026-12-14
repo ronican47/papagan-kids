@@ -192,26 +192,57 @@ var amt=document.getElementById('amt');
 amt.addEventListener('input',draw);
 amt.addEventListener('focus',function(){setTimeout(function(){amt.select()},0)});
 
-function apply(d){
- var u=d.usd;if(!u||!u.try||!u.xau)throw new Error('bad');
- var R={};ORDER.forEach(function(k){if(k==='GAU')R.GAU=u.xau*31.1034768;else if(k==='USD')R.USD=1;else R[k]=u[k.toLowerCase()]});
- rates=R;
- rdate=d.date||'';
+/* ---- ziyaretçinin ülkesine göre para birimi (saat dilimi + cihaz dili) ---- */
+var TZC={Lagos:'NGN',Nairobi:'KES',Accra:'GHS',Johannesburg:'ZAR',Maseru:'LSL',Mbabane:'SZL',Cairo:'EGP',Dar_es_Salaam:'TZS',Kampala:'UGX',Addis_Ababa:'ETB',Kinshasa:'CDF',Lubumbashi:'CDF',Casablanca:'MAD',El_Aaiun:'MAD',Algiers:'DZD',Luanda:'AOA',
+ Abidjan:'XOF',Dakar:'XOF',Bamako:'XOF',Ouagadougou:'XOF',Niamey:'XOF',Lome:'XOF','Porto-Novo':'XOF',Bissau:'XOF',Douala:'XAF',Libreville:'XAF',Bangui:'XAF',Brazzaville:'XAF',Ndjamena:'XAF',Malabo:'XAF',
+ Tunis:'TND',Tripoli:'LYD',Khartoum:'SDG',Juba:'SSP',Kigali:'RWF',Bujumbura:'BIF',Lusaka:'ZMW',Maputo:'MZN',Blantyre:'MWK',Gaborone:'BWP',Windhoek:'NAD',Conakry:'GNF',Freetown:'SLE',Monrovia:'LRD',Banjul:'GMD',Nouakchott:'MRU',Mogadishu:'SOS',Djibouti:'DJF',Asmara:'ERN',Sao_Tome:'STN',Harare:'USD',
+ Antananarivo:'MGA',Mauritius:'MUR',Comoro:'KMF',Mahe:'SCR',Cape_Verde:'CVE',
+ Istanbul:'TRY',London:'GBP',Kyiv:'UAH',Kiev:'UAH',Zurich:'CHF',Warsaw:'PLN',Prague:'CZK',Budapest:'HUF',Bucharest:'RON',Sofia:'BGN',Belgrade:'RSD',Stockholm:'SEK',Oslo:'NOK',Copenhagen:'DKK',Minsk:'BYN',Chisinau:'MDL',Tirane:'ALL',Skopje:'MKD',Sarajevo:'BAM',
+ Moscow:'RUB',Kaliningrad:'RUB',Samara:'RUB',Volgograd:'RUB',Saratov:'RUB',Ulyanovsk:'RUB',Astrakhan:'RUB',Kirov:'RUB',Yekaterinburg:'RUB',Omsk:'RUB',Novosibirsk:'RUB',Barnaul:'RUB',Tomsk:'RUB',Novokuznetsk:'RUB',Krasnoyarsk:'RUB',Irkutsk:'RUB',Chita:'RUB',Yakutsk:'RUB',Vladivostok:'RUB',Magadan:'RUB',Sakhalin:'RUB',Kamchatka:'RUB',Anadyr:'RUB',
+ Dubai:'AED',Riyadh:'SAR',Qatar:'QAR',Kuwait:'KWD',Bahrain:'BHD',Muscat:'OMR',Baghdad:'IQD',Amman:'JOD',Beirut:'LBP',Damascus:'SYP',Tehran:'IRR',Baku:'AZN',Tbilisi:'GEL',Yerevan:'AMD',Tashkent:'UZS',Almaty:'KZT',Bishkek:'KGS',Dushanbe:'TJS',Ashgabat:'TMT',Karachi:'PKR',Kolkata:'INR',Dhaka:'BDT',Shanghai:'CNY',Tokyo:'JPY',Seoul:'KRW',Jakarta:'IDR',Kuala_Lumpur:'MYR',Bangkok:'THB',Manila:'PHP',
+ Toronto:'CAD',Vancouver:'CAD',Mexico_City:'MXN',Sao_Paulo:'BRL',Buenos_Aires:'ARS',Sydney:'AUD'};
+['Berlin','Paris','Madrid','Rome','Amsterdam','Brussels','Vienna','Lisbon','Dublin','Athens','Helsinki','Luxembourg','Monaco','Malta','Bratislava','Ljubljana','Tallinn','Riga','Vilnius','Zagreb','Nicosia','Andorra','Vatican','San_Marino','Podgorica','Busingen','Canary','Madeira','Azores'].forEach(function(c){TZC[c]='EUR'});
+var RGC={NG:'NGN',KE:'KES',GH:'GHS',ZA:'ZAR',EG:'EGP',TZ:'TZS',UG:'UGX',ET:'ETB',CD:'CDF',MA:'MAD',DZ:'DZD',AO:'AOA',SN:'XOF',CI:'XOF',ML:'XOF',BF:'XOF',NE:'XOF',TG:'XOF',BJ:'XOF',GW:'XOF',CM:'XAF',GA:'XAF',CF:'XAF',CG:'XAF',TD:'XAF',GQ:'XAF',
+ TN:'TND',LY:'LYD',SD:'SDG',RW:'RWF',ZM:'ZMW',MZ:'MZN',GN:'GNF',SO:'SOS',RU:'RUB',TR:'TRY',US:'USD',GB:'GBP',DE:'EUR',FR:'EUR',ES:'EUR',IT:'EUR',NL:'EUR',BE:'EUR',AT:'EUR',PT:'EUR',IE:'EUR',GR:'EUR',FI:'EUR',SA:'SAR',AE:'AED',UA:'UAH',AZ:'AZN'};
+function localCur(){
+ try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';var c=TZC[z.split('/').pop()];if(c)return c;
+  if(/^America\//.test(z))return 'USD'}catch(e){}
+ var ls=navigator.languages||[navigator.language||''];
+ for(var i=0;i<ls.length;i++){var m=String(ls[i]).match(/[-_]([A-Za-z]{2})$/);if(m&&RGC[m[1].toUpperCase()])return RGC[m[1].toUpperCase()]}
+ return 'TRY';
 }
-var URLS=['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json','https://latest.currency-api.pages.dev/v1/currencies/usd.min.json'];
-function load(i){
- i=i||0;
- if(i>=URLS.length){
-  try{var c=JSON.parse(localStorage.getItem('cv_rates')||'null');if(c){apply(c);stale=true;draw();return}}catch(e){}
-  document.getElementById('rates').innerHTML='<span class="err">'+t.err+'</span>';if(MINI){document.getElementById('mout').textContent='—';document.getElementById('mnote').textContent=t.err}return}
- fetch(URLS[i],{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
-  apply(d);stale=false;try{localStorage.setItem('cv_rates',JSON.stringify(d))}catch(e){}drawChips();draw();
- }).catch(function(){load(i+1)});
+var LOCAL=localCur();
+function ensureCur(k){
+ if(CUR[k]||!rates||!rates[k])return;
+ CUR[k]={sym:k,flag:'🌍',short:k};var c=CUR[k];c.nm=(DN&&DN.of(k))||k;c.nm=c.nm.charAt(0).toUpperCase()+c.nm.slice(1);
+ ORDER.splice(4,0,k);
+}
+
+/* ---- canlı kur: her açılışta, sayfaya dönünce ve 10 dakikada bir ---- */
+function fmtTime(){try{return new Date().toLocaleTimeString(L==='ar'?'ar-u-nu-latn':L,{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function setRates(R,date){rates=R;rdate=date;ensureCur(LOCAL);if(MINI&&typeof mopts==='function'){mopts(F,mf);mopts(TO,mt)}drawChips();draw()}
+function getJSON(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function fxPrimary(){return getJSON('https://open.er-api.com/v6/latest/USD').then(function(j){var x=j&&j.rates;if(!x||!x.TRY)throw 0;var R={};for(var k in x)R[k]=x[k];if(x.XAU)R.GAU=x.XAU*31.1034768;return R})}
+function fxBackup(i){var U=['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json','https://latest.currency-api.pages.dev/v1/currencies/usd.min.json'];i=i||0;if(i>=U.length)return Promise.reject(0);
+ return getJSON(U[i]).then(function(d){var u=d.usd;if(!u||!u.try)throw 0;var R={};for(var k in u)R[k.toUpperCase()]=u[k];R.USD=1;if(u.xau)R.GAU=u.xau*31.1034768;return R}).catch(function(){return fxBackup(i+1)})}
+function goldTRY(){return getJSON('https://xaus.com/api/v1/spot?currency=TRY&unit=gram').then(function(v){var g=parseFloat(v&&v.xau&&v.xau.price);if(!(g>0))throw 0;return g})}
+var loading=false;
+function load(){
+ if(loading)return;loading=true;
+ fxPrimary().catch(function(){return fxBackup(0)}).then(function(R){
+  return goldTRY().then(function(g){R.GAU=R.TRY/g;return R},function(){return R})
+ }).then(function(R){
+  R.USD=1;stale=false;var d=fmtTime();try{localStorage.setItem('cv_r2',JSON.stringify({r:R,d:d}))}catch(e){}
+  setRates(R,d);loading=false;
+ }).catch(function(){
+  loading=false;
+  if(rates){stale=true;draw();return}
+  document.getElementById('rates').innerHTML='<span class="err">'+t.err+'</span>';if(MINI){document.getElementById('mout').textContent='—';document.getElementById('mnote').textContent=t.err}
+ });
 }
 // compact mode
-var mf='USD',mt='TRY';try{mf=localStorage.getItem('cv_mf')||'USD';mt=localStorage.getItem('cv_mt')||'TRY'}catch(e){}
-if(!CUR[mf])mf='USD';if(!CUR[mt])mt='TRY';
-function mopts(sel,v){var h='';ORDER.forEach(function(k){h+='<option value="'+k+'"'+(k===v?' selected':'')+'>'+CUR[k].flag+' '+CUR[k].short+(NARROW?'':' · '+CUR[k].nm)+'</option>'});sel.innerHTML=h}
+var mf='USD',mt=LOCAL==='USD'?'TRY':LOCAL;
+function mopts(sel,v){var h='';ORDER.forEach(function(k){if(rates&&!rates[k])return;h+='<option value="'+k+'"'+(k===v?' selected':'')+'>'+CUR[k].flag+' '+CUR[k].short+(NARROW?'':' · '+CUR[k].nm)+'</option>'});sel.innerHTML=h}
 function mdraw(){
  if(!MINI)return;
  var o=document.getElementById('mout'),n=document.getElementById('mnote');
@@ -219,20 +250,24 @@ function mdraw(){
  var v=parseAmt(document.getElementById('mamt').value),r=conv(v,mf,mt);
  o.textContent=nf(r,dec(mt,r))+' '+CUR[mt].sym;
  var one=conv(1,mf,mt);
- n.textContent='1 '+CUR[mf].short+' = '+nf(one,Math.abs(one)>=1000?0:Math.abs(one)>=1?2:Math.abs(one)>=0.01?4:6)+' '+CUR[mt].short+(NARROW?'':' · '+rdate)+(stale?' · '+t.old:'');
+ var gc=mt==='GAU'?(mf==='GAU'?LOCAL:mf):mt;if(!rates[gc])gc='USD';var gv=conv(1,'GAU',gc);
+ function f(x){return nf(x,Math.abs(x)>=1000?0:Math.abs(x)>=1?2:Math.abs(x)>=0.01?4:6)}
+ n.innerHTML='1 '+CUR[mf].sym+' = '+f(one)+' '+CUR[mt].sym+'<br>🥇 1 gr = '+f(gv)+' '+CUR[gc].sym+(NARROW?'':' · '+rdate)+(stale?' · '+t.old:'');
 }
+var F=document.getElementById('mfrom'),TO=document.getElementById('mto');
 if(MINI){
  var F=document.getElementById('mfrom'),TO=document.getElementById('mto'),MA=document.getElementById('mamt');
  mopts(F,mf);mopts(TO,mt);
- F.onchange=function(){mf=F.value;try{localStorage.setItem('cv_mf',mf)}catch(e){}mdraw()};
- TO.onchange=function(){mt=TO.value;try{localStorage.setItem('cv_mt',mt)}catch(e){}mdraw()};
- document.getElementById('msw').onclick=function(){var x=mf;mf=mt;mt=x;F.value=mf;TO.value=mt;try{localStorage.setItem('cv_mf',mf);localStorage.setItem('cv_mt',mt)}catch(e){}mdraw()};
+ F.onchange=function(){mf=F.value;mdraw()};
+ TO.onchange=function(){mt=TO.value;mdraw()};
+ document.getElementById('msw').onclick=function(){var x=mf;mf=mt;mt=x;F.value=mf;TO.value=mt;mdraw()};
  MA.addEventListener('input',mdraw);MA.addEventListener('focus',function(){setTimeout(function(){MA.select()},0)});
 }
 drawChips();
-try{var c0=JSON.parse(localStorage.getItem('cv_rates')||'null');if(c0){apply(c0);draw()}}catch(e){}
-load(0);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)load(0)});
+try{var c0=JSON.parse(localStorage.getItem('cv_r2')||'null');if(c0&&c0.r){setRates(c0.r,c0.d)}}catch(e){}
+load();
+setInterval(function(){if(!document.hidden)load()},600000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
 if(MINI&&parent!==window){var ph=0;function ps(){var h=document.documentElement.scrollHeight;if(h!==ph){ph=h;parent.postMessage({cvH:h},'*')}}
  try{new ResizeObserver(ps).observe(document.body)}catch(e){setInterval(ps,500)}ps()}
 if(!MINI&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
