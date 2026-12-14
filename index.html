@@ -452,6 +452,8 @@ curl:{tr:'Para birimi',en:'Currency',ru:'Валюта',ar:'العملة',fr:'Dev
 curn:{tr:'Sadece $ ve ₺',en:'$ and ₺ only',ru:'Только $ и ₺',ar:'$ و ₺ فقط',fr:'$ et ₺ seulement'},
 sdt:{tr:'Siparişiniz hazır',en:'Your order is ready',ru:'Ваш заказ готов',ar:'طلبك جاهز',fr:'Votre commande est prête'},
 sdn:{tr:'Sipariş No: {0}',en:'Order No: {0}',ru:'Заказ №: {0}',ar:'رقم الطلب: {0}',fr:'Commande n° : {0}'},
+sdfail:{tr:'Fotoğraflar hazırlanamadı — yazılı mesajı gönder',en:'Photos could not be prepared — send text',ru:'Не удалось подготовить фото — отправить текст',ar:'تعذّر تجهيز الصور — أرسل النص',fr:'Photos indisponibles — envoyer le texte'},
+sdnos:{tr:'Bu uygulama/tarayıcı fotoğrafı dosya olarak gönderemiyor. Fotoğraflı göndermek için siteyi Safari veya Chrome\'da açın.',en:'This app/browser cannot send photos as files. Open the site in Safari or Chrome to send with photos.',ru:'Это приложение/браузер не может отправлять фото файлами. Откройте сайт в Safari или Chrome.',ar:'هذا التطبيق/المتصفح لا يرسل الصور كملفات. افتح الموقع في Safari أو Chrome.',fr:'Cette app/ce navigateur ne peut pas envoyer de photos. Ouvrez le site dans Safari ou Chrome.'},
 sd1b:{tr:'Sadece yazılı mesajı gönder',en:'Send text message only',ru:'Отправить только текст',ar:'إرسال الرسالة النصية فقط',fr:'Envoyer uniquement le texte'},
 sd1:{tr:'1) Sipariş mesajını WhatsApp\'ta gönderin',en:'1) Send the order message on WhatsApp',ru:'1) Отправьте сообщение с заказом в WhatsApp',ar:'1) أرسل رسالة الطلب عبر واتساب',fr:'1) Envoyez le message de commande sur WhatsApp'},
 sd2:{tr:'2) Model fotoğraflarını gönderin',en:'2) Send the model photos',ru:'2) Отправьте фото моделей',ar:'2) أرسل صور الموديلات',fr:'2) Envoyez les photos des modèles'},
@@ -683,14 +685,14 @@ function shareWA(p){
  var t='Merhaba, bu model hakkında bilgi almak istiyorum:\n'+custLine()+ptext(p);
  var us=(p.imgs||[]).slice(0,10);
  if(us.length&&navigator.canShare){toast(T('shprep'));
-  Promise.all(us.map(function(u,k){return fetch(u).then(function(r){return r.blob()}).then(function(b){return new File([b],p.code.replace(/\s/g,'')+'-'+(k+1)+'.'+((b.type.split('/')[1])||'jpg'),{type:b.type})})})).then(function(fs){
+  Promise.all(us.map(function(u,k){return fetchImg(u).then(function(b){return new File([b],p.code.replace(/\s/g,'')+'-'+(k+1)+'.'+((b.type.split('/')[1])||'jpg'),{type:b.type})})})).then(function(fs){
    if(navigator.canShare({files:fs}))return navigator.share({files:fs,text:t}).catch(function(e){if(e&&e.name==='NotAllowedError'){fsheet(p.code+' · '+p.name,'<button type="button" class="btn pri" id="shgo" style="width:100%">'+esc(T('shgo',[p.code]))+'</button>');$('shgo').onclick=function(){navigator.share({files:fs,text:t}).catch(function(){})};return}throw e});
    window.open(waUrl(t),'_blank')}).catch(function(e){if(!e||e.name!=='AbortError')window.open(waUrl(t),'_blank')});
  }else window.open(waUrl(t),'_blank')}
 /* sepet */
 var SEND={t:'',im:[]},FR={};
 var FRC=0;
-function prefetch(us){us.forEach(function(u,k){if(u in FR)return;FR[u]=null;fetch(u).then(function(r){return r.blob()}).then(function(b){var x=((b.type||'image/jpeg').split('/')[1]||'jpeg').replace('jpeg','jpg');FR[u]=new File([b],'model-'+(++FRC)+'.'+x,{type:b.type||'image/jpeg'})}).catch(function(){delete FR[u]})})}
+function prefetch(us){return;us.forEach(function(u,k){if(u in FR)return;FR[u]=null;fetch(u).then(function(r){return r.blob()}).then(function(b){var x=((b.type||'image/jpeg').split('/')[1]||'jpeg').replace('jpeg','jpg');FR[u]=new File([b],'model-'+(++FRC)+'.'+x,{type:b.type||'image/jpeg'})}).catch(function(){delete FR[u]})})}
 /* indirim kademeleri: min = sepetteki toplam paket sayisi, pct = tum sepete indirim yuzdesi. Yeni kademe eklemek icin satir ekleyin. */
 var TIERS=[{min:2,pct:20}];
 function discPct(n){var r=0;TIERS.forEach(function(t){if(n>=t.min&&t.pct>r)r=t.pct});return r}
@@ -1185,7 +1187,8 @@ $('send').onclick=function(e){e.preventDefault();if(SENDING||!Object.keys(cart).
   SENDING=0;bt.style.opacity='';
   var IM=cartImgs();
   var canF=false;try{canF=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.jpg',{type:'image/jpeg'})]}))}catch(x){}
-  if(!IM.length||!canF){location.href=url;return}
+  if(!IM.length){location.href=url;return}
+  if(!canF){fsheet(T('sdt'),(no?'<p style="font-weight:800;font-size:1.1rem;margin:0 0 10px">'+esc(T('sdn',[no]))+'</p>':'')+'<p class="meta" style="margin:0 0 12px">⚠️ '+esc(T('sdnos'))+'</p><a class="btn wa" target="_blank" rel="noopener" href="'+esc(url)+'" style="display:block;text-align:center;text-decoration:none">'+esc(T('sd1b'))+'</a>');return}
   var wn=waTo(),full=t;
   fsheet(T('sdt'),(no?'<p style="font-weight:800;font-size:1.1rem;margin:0 0 10px">'+esc(T('sdn',[no]))+'</p>':'')+
    '<button type="button" class="btn wa" id="sd2" style="width:100%;margin-bottom:10px;font-weight:800">'+esc(T('sdp',[0,IM.length]))+'</button>'+
@@ -1194,7 +1197,7 @@ $('send').onclick=function(e){e.preventDefault();if(SENDING||!Object.keys(cart).
    '<a class="btn tg" id="sd1" target="_blank" rel="noopener" href="'+esc(url)+'" style="display:block;text-align:center;text-decoration:none">'+esc(T('sd1b'))+'</a>');
   var READY=null,b2=$('sd2');b2.setAttribute('data-busy','1');
   var out=[],i=0;
-  function step(){if(i>=IM.length){if(!out.length){b2.removeAttribute('data-busy');b2.textContent=T('sd1b');b2.setAttribute('data-fail','1');return}
+  function step(){if(i>=IM.length){if(!out.length){b2.removeAttribute('data-busy');b2.textContent='⚠️ '+T('sdfail');b2.setAttribute('data-fail','1');return}
     collage(IM,no,t).then(function(cb){if(cb)out.unshift(new File([cb],'siparis'+(no?'-'+no:'')+'.jpg',{type:'image/jpeg'}))}).catch(function(){}).then(function(){b2.removeAttribute('data-busy');READY=out;b2.textContent=T('sdg',[out.length])});return}
    var j=IM[i++];b2.textContent=T('sdp',[i,IM.length]);
    loadBm(j.u).then(function(im){j.im=im}).catch(function(){});
@@ -1204,8 +1207,11 @@ $('send').onclick=function(e){e.preventDefault();if(SENDING||!Object.keys(cart).
    if(b.getAttribute('data-fail')){location.href=url;return}
    if(!READY)return;
    try{navigator.share({files:READY,text:full}).catch(function(){})}catch(x){location.href=url}}})};
+/* API fotoğrafını sitenin kendi adresinden (/pimg/) ister: tarayıcı dosyayı paylaşabilsin diye */
+function sameO(u){u=String(u||'');if(API&&u.indexOf(API+'/img/')===0)return '/pimg/'+u.slice(API.length+5);if(API&&u.indexOf('/img/')===0)return '/pimg/'+u.slice(5);return u}
+function fetchImg(u){var s=sameO(u);return fetch(s).then(function(r){if(!r.ok)throw 0;return r.blob()}).catch(function(){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob()})})}
 /* tüm sipariş modellerini TEK görselde toplar (WhatsApp çoklu fotoğrafı düşürse bile hepsi görünür) */
-function loadBm(u){return fetch(u).then(function(r){return r.blob()}).then(function(bl){return window.createImageBitmap?createImageBitmap(bl):new Promise(function(ok,no){var im=new Image();im.onload=function(){ok(im)};im.onerror=no;im.src=URL.createObjectURL(bl)})})}
+function loadBm(u){return fetchImg(u).then(function(bl){return window.createImageBitmap?createImageBitmap(bl):new Promise(function(ok,no){var im=new Image();im.onload=function(){ok(im)};im.onerror=no;im.src=URL.createObjectURL(bl)})})}
 function collage(IM,no,txt){
  var Q={};Object.keys(cart).map(cparse).filter(Boolean).forEach(function(x){var c=cart[x.k];if(!(c>0))return;var u=x.ci>=0&&x.p.imgs&&x.p.imgs[x.ci]?x.p.imgs[x.ci]:(x.p.imgs&&x.p.imgs[0]);if(u)Q[u]=(Q[u]||0)+c});
  return Promise.all(IM.map(function(j){return j.im?Promise.resolve(j.im):loadBm(j.u).catch(function(){return null})})).then(function(ims){
@@ -1221,7 +1227,7 @@ function collage(IM,no,txt){
   x.fillStyle='#111';x.font='800 36px Arial, sans-serif';tl.forEach(function(r,k){x.fillText(r,W/2,H-ft+30+k*46)});
   return new Promise(function(res){c.toBlob(res,'image/jpeg',.88)})})}
 /* gönderilecek KOPYANIN altına model kodu şeridi yazar; sitedeki asıl fotoğraf değişmez */
-function capPhoto(u,code){return fetch(u).then(function(r){return r.blob()}).then(function(bl){return (window.createImageBitmap?createImageBitmap(bl):new Promise(function(ok,no){var im=new Image(),ou=URL.createObjectURL(bl);im.onload=function(){ok(im)};im.onerror=no;im.src=ou}))}).then(function(im){
+function capPhoto(u,code){return fetchImg(u).then(function(bl){return (window.createImageBitmap?createImageBitmap(bl):new Promise(function(ok,no){var im=new Image(),ou=URL.createObjectURL(bl);im.onload=function(){ok(im)};im.onerror=no;im.src=ou}))}).then(function(im){
  var w=im.width,h=im.height,s=Math.min(1,1600/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);var sh=Math.max(56,Math.round(w*.12)),c=document.createElement('canvas');c.width=w;c.height=h+sh;var x=c.getContext('2d');
  x.fillStyle='#fff';x.fillRect(0,0,w,h+sh);x.drawImage(im,0,0,w,h);x.fillStyle='#111';x.font='800 '+Math.round(sh*.58)+'px Arial, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(code,w/2,h+sh/2+2);
  return new Promise(function(res){c.toBlob(res,'image/jpeg',.9)})})}
