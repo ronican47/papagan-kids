@@ -636,7 +636,7 @@ function cflag(iso){return String.fromCodePoint(127397+iso.charCodeAt(0),127397+
 /* v13: para birimi */
 var CURS=[['NGN','₦'],['GHS','₵'],['XOF','CFA'],['XAF','FCFA'],['KES','KSh'],['ZAR','R'],['EGP','E£'],['MAD','DH'],['TZS','TSh'],['UGX','USh'],['EUR','€'],['GBP','£'],['RUB','₽'],['SAR','SAR'],['AED','AED']];
 var CREG={NG:'NGN',GH:'GHS',KE:'KES',ZA:'ZAR',EG:'EGP',MA:'MAD',TZ:'TZS',UG:'UGX',SN:'XOF',CI:'XOF',ML:'XOF',BF:'XOF',BJ:'XOF',TG:'XOF',NE:'XOF',CM:'XAF',GA:'XAF',TD:'XAF',CG:'XAF',DE:'EUR',FR:'EUR',IT:'EUR',ES:'EUR',NL:'EUR',BE:'EUR',GB:'GBP',RU:'RUB',SA:'SAR',AE:'AED'};
-function curGet(){var c='';try{c=localStorage.getItem('pkw_cur')}catch(e){}if(c==='-')return '';if(c)return c;try{var r=((navigator.language||'').split('-')[1]||'').toUpperCase();return CREG[r]||''}catch(e){return ''}}
+function curGet(){return '';var c='';try{c=localStorage.getItem('pkw_cur')}catch(e){}if(c==='-')return '';if(c)return c;try{var r=((navigator.language||'').split('-')[1]||'').toUpperCase();return CREG[r]||''}catch(e){return ''}}
 function fxs(v){var c=curGet(),fx=D.rates&&D.rates.fx;if(!c||!fx||!fx[c])return '';var s='';CURS.forEach(function(x){if(x[0]===c)s=x[1]});var n=v*fx[c];return ' · ≈ '+Math.round(n).toLocaleString(LOC())+' '+s}
 function isNewP(p){if(!p.isNew)return false;var m=/^p(\d{13})/.exec(p.id||''),t=+p.newAt||(m?+m[1]:0);return !!t&&Date.now()-t<3*864e5}
 function recentSave(){try{return Date.now()-(+localStorage.getItem('pkw_pcT')||0)<150000}catch(e){return false}}
@@ -1448,7 +1448,6 @@ window.renderProof=function(){P.style.display='none';return;if(!PRF||!PRF.items|
  P.innerHTML='<b>📦 '+esc(T('prf',[PRF.total]))+'</b>'+PRF.items.map(function(x){var i=isoOf(x.c);return '<span class="pc">'+(i?flag(i)+' ':'')+esc(i?cname(i):x.c)+' · '+esc(T('prfl',[x.p]))+'</span>'}).join('');P.style.display='block'};
 if(API)api('/api/proof').then(function(j){PRF=j;renderProof()}).catch(function(){});
 window.renderCur=function(){var fx=D.rates&&D.rates.fx,cur=curGet(),h='';
- if(fx){h+='<select id="cursel" aria-label="'+esc(T('curl'))+'"><option value="-">'+esc(T('curl'))+': '+esc(T('curn'))+'</option>'+CURS.filter(function(c){return fx[c[0]]}).map(function(c){return '<option value="'+c[0]+'"'+(c[0]===cur?' selected':'')+'>'+c[0]+' '+c[1]+'</option>'}).join('')+'</select>'}
  var ab=CFG.about||{};if(ab.t||(ab.imgs&&ab.imgs.length))h+='<button type="button" id="abbtn">'+esc(T('abt'))+'</button>';
  if(X.getAttribute('data-h')!==h){X.innerHTML=h;X.setAttribute('data-h',h)}};
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='cursel'){try{localStorage.setItem('pkw_cur',e.target.value)}catch(x){}render();upd();if(window.cur_&&0)0}});
