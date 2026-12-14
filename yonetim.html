@@ -650,12 +650,10 @@ function fillSel(force){var sig=LANG+'|',ages={},types={};
 
 function card(p){
  var ph=p.imgs&&p.imgs.length?'<div class="ph sc">'+p.imgs.map(function(u){return '<img src="'+esc(u)+'" decoding="async" onload="phr(this)" alt="'+esc(p.name)+'" onerror="this.style.display=\'none\';this.parentNode.setAttribute(\'data-err\',1)">'}).join('')+(p.video?'<video src="'+esc((typeof API!=='undefined'&&API?API:'')+p.video)+'#t=0.1" muted playsinline loop preload="metadata"></video><span class="vb">🎥</span>':'')+(isNewP(p)?'<span class="new">'+T('isnew')+'</span>':'')+stkHtml(p)+collBadge(p)+'</div>':'<div class="ph"><b>'+esc(p.code)+'</b>'+(isNewP(p)?'<span class="new">'+T('isnew')+'</span>':'')+'</div>';
- return '<article class="card'+(p.stock==='out'?' soldout':'')+'" data-pid="'+p.id+'">'+ph+'<div class="body"><div class="code">'+T('codel')+' '+esc(p.code)+(gnd(p)?' · '+GL[gnd(p)]:'')+(p.tag?' · '+esc(p.tag):'')+'</div><h3 dir="auto">'+esc(p.name)+'</h3>'+
+ return '<article class="card'+(p.stock==='out'?' soldout':'')+'" data-pid="'+p.id+'">'+ph+'<div class="body"><div class="code">'+T('codel')+' '+esc(p.code)+(gnd(p)?' · '+GL[gnd(p)]:'')+'</div>'+
  '<div class="pr"><div><span>'+T('unitp')+'</span><span><b>'+pw(p.price)+'</b> <em>≈ '+tl(cp(p.price))+' ₺'+fxs(cp(p.price))+'</em></span></div>'+
  '<div><span>'+T('packp',[pk(p)])+'</span><span><b>'+pw(p.price*pk(p))+'</b> <em>≈ '+tl(cp(p.price*pk(p)))+' ₺'+fxs(cp(p.price*pk(p)))+'</em></span></div></div>'+
- colHtml(p)+'<div class="meta">'+ageLine(p)+'</div>'+(p.fabric?'<div class="fab">🧵 '+T('fabl')+': '+esc(p.fabric)+'</div>':'')+
- '<div class="sizes">'+p.sizes.map(function(s){return '<i>'+esc(s)+'</i>'}).join('')+'</div>'+
- '<details><summary>'+T('parts')+'</summary><ul>'+p.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul></details>'+
+ '<div class="meta">'+ageLine(p)+'</div>'+
  '<div class="act"><button class="btn pri" data-add="'+p.id+'"'+(p.stock==='out'?' disabled':'')+'>'+(p.stock==='out'?T('soldout'):T('addo'))+'</button><button class="btn wa" data-wa="'+p.id+'">WhatsApp</button></div>'+socBtn(p)+'</div></article>'}
 function render(){
  try{fillSel()}catch(e){}
