@@ -652,7 +652,7 @@ function card(p){
  return '<article class="card'+(p.stock==='out'?' soldout':'')+'" data-pid="'+p.id+'">'+ph+'<div class="body"><div class="code">'+T('codel')+' '+esc(p.code)+(gnd(p)?' · '+GL[gnd(p)]:'')+(p.tag?' · '+esc(p.tag):'')+'</div><h3 dir="auto">'+esc(p.name)+'</h3>'+
  '<div class="pr"><div><span>'+T('unitp')+'</span><span><b>'+pw(p.price)+'</b> <em>≈ '+tl(cp(p.price))+' ₺'+fxs(cp(p.price))+'</em></span></div>'+
  '<div><span>'+T('packp',[pk(p)])+'</span><span><b>'+pw(p.price*pk(p))+'</b> <em>≈ '+tl(cp(p.price*pk(p)))+' ₺'+fxs(cp(p.price*pk(p)))+'</em></span></div></div>'+
- colHtml(p)+dtagHtml(p)+'<div class="meta">'+ageLine(p)+'</div>'+(p.fabric?'<div class="fab">🧵 '+T('fabl')+': '+esc(p.fabric)+'</div>':'')+
+ colHtml(p)+'<div class="meta">'+ageLine(p)+'</div>'+(p.fabric?'<div class="fab">🧵 '+T('fabl')+': '+esc(p.fabric)+'</div>':'')+
  '<div class="sizes">'+p.sizes.map(function(s){return '<i>'+esc(s)+'</i>'}).join('')+'</div>'+
  '<details><summary>'+T('parts')+'</summary><ul>'+p.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul></details>'+
  '<div class="act"><button class="btn pri" data-add="'+p.id+'"'+(p.stock==='out'?' disabled':'')+'>'+(p.stock==='out'?T('soldout'):T('addo'))+'</button><button class="btn wa" data-wa="'+p.id+'">WhatsApp</button></div>'+socBtn(p)+'</div></article>'}
@@ -1396,7 +1396,7 @@ function build(p){
  return '<div class="mpt"><button type="button" id="mpx" aria-label="'+esc(T('close'))+'">‹</button><b>'+esc(p.code)+' · '+esc(p.name)+'</b></div><div class="mpw"><div class="mpg">'+g+'</div><div class="mpc"></div>'+th+
  '<div class="mpb"><div class="code">'+T('codel')+' '+esc(p.code)+(gnd(p)?' · '+GL[gnd(p)]:'')+(p.tag?' · '+esc(p.tag):'')+'</div><h2 dir="auto">'+esc(p.name)+'</h2>'+
  '<div class="pr"><div><span>'+T('unitp')+'</span><span><b>'+pw(p.price)+'</b> <em>≈ '+tl(cp(p.price))+' ₺'+fxs(cp(p.price))+'</em></span></div><div><span>'+T('packp',[pk(p)])+'</span><span><b>'+pw(p.price*pk(p))+'</b> <em>≈ '+tl(cp(p.price*pk(p)))+' ₺'+fxs(cp(p.price*pk(p)))+'</em></span></div></div>'+
- colHtml(p)+dtagHtml(p)+'<div class="meta">'+ageLine(p)+'</div>'+(p.fabric?'<div class="fab">🧵 '+T('fabl')+': '+esc(p.fabric)+'</div>':'')+
+ colHtml(p)+'<div class="meta">'+ageLine(p)+'</div>'+(p.fabric?'<div class="fab">🧵 '+T('fabl')+': '+esc(p.fabric)+'</div>':'')+
  '<div class="sizes">'+p.sizes.map(function(s){return '<i>'+esc(s)+'</i>'}).join('')+'</div>'+
  '<div style="margin-top:10px"><b>'+esc(T('parts'))+'</b><ul>'+(p.items||[]).map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul></div>'+
  '<div class="act"><button class="btn pri" data-add="'+p.id+'"'+(p.stock==='out'?' disabled':'')+'>'+(p.stock==='out'?T('soldout'):T('addo'))+'</button><button class="btn wa" data-wa="'+p.id+'">WhatsApp</button></div>'+socBtn(p)+'</div></div>'}
