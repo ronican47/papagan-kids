@@ -460,7 +460,7 @@ shgo:{tr:'📤 {0} fotoğraflarını WhatsApp\'ta gönder',en:'📤 Send {0} pho
 shprep:{tr:'Fotoğraflar hazırlanıyor…',en:'Preparing photos…',ru:'Готовлю фото…',ar:'جارٍ تجهيز الصور…',fr:'Préparation des photos…'},
 sdp:{tr:'Fotoğraflar hazırlanıyor… {0}/{1}',en:'Preparing photos… {0}/{1}',ru:'Готовлю фото… {0}/{1}',ar:'جارٍ تجهيز الصور… {0}/{1}',fr:'Préparation des photos… {0}/{1}'},
 sdg:{tr:'📤 Siparişi fotoğraflarla WhatsApp\'a gönder ({0} fotoğraf)',en:'📤 Send order with photos to WhatsApp ({0} photos)',ru:'📤 Отправить заказ с фото в WhatsApp ({0} фото)',ar:'📤 أرسل الطلب مع الصور إلى واتساب ({0} صورة)',fr:'📤 Envoyer la commande avec photos sur WhatsApp ({0} photos)'},
-sdnote:{tr:'Her fotoğrafın altına model kodu ve foto numarası yazılır; sipariş yazısı da fotoğraflarla birlikte gider.',en:'The model code is written under each photo.',ru:'Под каждым фото пишется код модели.',ar:'يُكتب رمز الموديل أسفل كل صورة.',fr:'Le code du modèle est écrit sous chaque photo.'},
+sdnote:{tr:'İlk görselde siparişteki TÜM modeller kod ve paket sayısıyla birlikte yer alır; ardından her modelin ayrı fotoğrafı gider.',en:'The model code is written under each photo.',ru:'Под каждым фото пишется код модели.',ar:'يُكتب رمز الموديل أسفل كل صورة.',fr:'Le code du modèle est écrit sous chaque photo.'},
 homeb:{tr:'Ana sayfa',en:'Home',ru:'Главная',ar:'الرئيسية',fr:'Accueil'},
 hsearch:{tr:'🔍 Model kodunu yazın (örn. B0113)',en:'🔍 Type a model code (e.g. B0113)',ru:'🔍 Введите код модели (напр. B0113)',ar:'🔍 اكتب كود الموديل (مثال B0113)',fr:'🔍 Saisissez le code du modèle (ex. B0113)'},
 lk:{tr:'Beğen',en:'Like',ru:'Нравится',ar:'إعجاب',fr:'J\'aime'},
@@ -1194,14 +1194,32 @@ $('send').onclick=function(e){e.preventDefault();if(SENDING||!Object.keys(cart).
    '<a class="btn tg" id="sd1" target="_blank" rel="noopener" href="'+esc(url)+'" style="display:block;text-align:center;text-decoration:none">'+esc(T('sd1b'))+'</a>');
   var READY=null,b2=$('sd2');b2.setAttribute('data-busy','1');
   var out=[],i=0;
-  function step(){if(i>=IM.length){b2.removeAttribute('data-busy');if(out.length){READY=out;b2.textContent=T('sdg',[out.length])}else{b2.textContent=T('sd1b');b2.setAttribute('data-fail','1')}return}
+  function step(){if(i>=IM.length){if(!out.length){b2.removeAttribute('data-busy');b2.textContent=T('sd1b');b2.setAttribute('data-fail','1');return}
+    collage(IM,no,t).then(function(cb){if(cb)out.unshift(new File([cb],'siparis'+(no?'-'+no:'')+'.jpg',{type:'image/jpeg'}))}).catch(function(){}).then(function(){b2.removeAttribute('data-busy');READY=out;b2.textContent=T('sdg',[out.length])});return}
    var j=IM[i++];b2.textContent=T('sdp',[i,IM.length]);
+   loadBm(j.u).then(function(im){j.im=im}).catch(function(){});
    capPhoto(j.u,j.code+(j.i>=0?'  ·  Foto '+(j.i+1):'')).then(function(bl){if(bl)out.push(new File([bl],j.code.replace(/\s/g,'')+(j.i>=0?'-foto'+(j.i+1):'')+'.jpg',{type:'image/jpeg'}))}).catch(function(){}).then(step)}
   step();
   $('fb').onclick=function(e){var b=e.target.closest&&e.target.closest('#sd2');if(!b)return;
    if(b.getAttribute('data-fail')){location.href=url;return}
    if(!READY)return;
    try{navigator.share({files:READY,text:full}).catch(function(){})}catch(x){location.href=url}}})};
+/* tüm sipariş modellerini TEK görselde toplar (WhatsApp çoklu fotoğrafı düşürse bile hepsi görünür) */
+function loadBm(u){return fetch(u).then(function(r){return r.blob()}).then(function(bl){return window.createImageBitmap?createImageBitmap(bl):new Promise(function(ok,no){var im=new Image();im.onload=function(){ok(im)};im.onerror=no;im.src=URL.createObjectURL(bl)})})}
+function collage(IM,no,txt){
+ var Q={};Object.keys(cart).map(cparse).filter(Boolean).forEach(function(x){var c=cart[x.k];if(!(c>0))return;var u=x.ci>=0&&x.p.imgs&&x.p.imgs[x.ci]?x.p.imgs[x.ci]:(x.p.imgs&&x.p.imgs[0]);if(u)Q[u]=(Q[u]||0)+c});
+ return Promise.all(IM.map(function(j){return j.im?Promise.resolve(j.im):loadBm(j.u).catch(function(){return null})})).then(function(ims){
+  var L=IM.map(function(j,k){return {j:j,im:ims[k]}}).filter(function(x){return x.im});if(!L.length)return null;
+  var n=L.length,cols=n===1?1:(n<=4?2:3),rows=Math.ceil(n/cols),cw=520,ch=650,lb=86,pad=14,hd=110,tl=String(txt||'').split('\n').filter(function(r){return /^(TOPLAM|Ara toplam|İndirim)/.test(r)}),ft=40+tl.length*46;
+  var W=cols*cw+(cols+1)*pad,H=hd+rows*(ch+lb)+(rows+1)*pad+ft,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#1d1714';x.fillRect(0,0,W,hd);x.fillStyle='#ff8a3d';x.textAlign='center';x.textBaseline='middle';
+  x.font='800 44px Arial, sans-serif';x.fillText('Papağan Kids Wear',W/2,40);x.fillStyle='#fff';x.font='700 32px Arial, sans-serif';x.fillText(no?'Sipariş No: '+no:'Sipariş',W/2,84);
+  L.forEach(function(it,k){var cx=pad+(k%cols)*(cw+pad),cy=hd+pad+Math.floor(k/cols)*(ch+lb+pad),im=it.im,sc=Math.min(cw/im.width,ch/im.height),w=im.width*sc,h=im.height*sc;
+   x.fillStyle='#f3f0ec';x.fillRect(cx,cy,cw,ch);x.drawImage(im,cx+(cw-w)/2,cy+(ch-h)/2,w,h);
+   x.fillStyle='#111';x.fillRect(cx,cy+ch,cw,lb);x.fillStyle='#fff';x.font='800 38px Arial, sans-serif';
+   var j=it.j,q=Q[j.u]||0;x.fillText(j.code+(j.i>=0?' · Foto '+(j.i+1):''),cx+cw/2,cy+ch+30);x.font='600 28px Arial, sans-serif';x.fillStyle='#ffb27a';x.fillText(q?q+' paket':'',cx+cw/2,cy+ch+66)});
+  x.fillStyle='#111';x.font='800 36px Arial, sans-serif';tl.forEach(function(r,k){x.fillText(r,W/2,H-ft+30+k*46)});
+  return new Promise(function(res){c.toBlob(res,'image/jpeg',.88)})})}
 /* gönderilecek KOPYANIN altına model kodu şeridi yazar; sitedeki asıl fotoğraf değişmez */
 function capPhoto(u,code){return fetch(u).then(function(r){return r.blob()}).then(function(bl){return (window.createImageBitmap?createImageBitmap(bl):new Promise(function(ok,no){var im=new Image(),ou=URL.createObjectURL(bl);im.onload=function(){ok(im)};im.onerror=no;im.src=ou}))}).then(function(im){
  var w=im.width,h=im.height,s=Math.min(1,1600/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);var sh=Math.max(56,Math.round(w*.12)),c=document.createElement('canvas');c.width=w;c.height=h+sh;var x=c.getContext('2d');
