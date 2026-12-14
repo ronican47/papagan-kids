@@ -868,7 +868,7 @@ function submitNotify(){var m=$('nfm'),b=$('nfs'),ph=$('nfp').value.replace(/\D/
  if(!ph&&!wp){m.textContent=T('nerr');return}
  b.disabled=true;m.style.color='';m.textContent=T('nbusy');
  (wp?getSub():Promise.resolve(null)).then(function(sub){if(!ph&&!sub)throw new Error(T('nerr'));
-  return api('/api/lead',jpost('POST',{n:$('nfn').value,ph:ph,lang:LANG,sub:sub}))})
+  return api('/api/lead',jpost('POST',(window.asLead||function(o){return o})({n:$('nfn').value,ph:ph,lang:LANG,sub:sub})))})
  .then(function(){var nm=$('nfn').value.trim(),h='<p style="font-weight:700;margin:6px 0 12px">'+esc(T('nok'))+'</p>';
   if(ph){var msg='Merhaba, yeni modellerden haber almak istiyorum.\n'+(nm?'Adım: '+nm+'\n':'')+'Numaram: +'+ph;
    h+='<p class="meta" style="margin:0 0 8px">'+esc(T('nwat'))+'</p><a class="btn pri" target="_blank" rel="noopener" style="display:block;text-align:center;background:#25a244;border-color:#25a244" href="'+waUrl(msg)+'">'+esc(T('nwa'))+'</a>'}
@@ -1121,5 +1121,400 @@ function countryPick(){var dm=dialMap(),isos=Object.keys(dm);
  oc.addEventListener('click',countryPick);oc.addEventListener('focus',function(){if(!oc.value)countryPick()})})();
 
 </script>
+<!-- ASISTAN:BASLA -->
+<style>
+#asfab{position:fixed;right:12px;bottom:66px;z-index:24;background:var(--accent);color:#fff;border:0;border-radius:99px;padding:11px 16px;font-weight:800;font-size:.9rem;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+body.hasbar #asfab{bottom:136px}
+#asnew{position:fixed;right:12px;bottom:118px;z-index:24;max-width:260px;background:var(--card);color:var(--text);border:1px solid var(--accent);border-radius:14px;padding:8px 30px 8px 12px;font-size:.85rem;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer;display:none}
+body.hasbar #asnew{bottom:188px}
+#asnew.on{display:block}
+#asnew i{position:absolute;top:4px;right:8px;font-style:normal;opacity:.6;padding:2px 4px}
+[dir=rtl] #asfab,[dir=rtl] #asnew{right:auto;left:12px}
+#asw{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:29;display:none;align-items:flex-end;justify-content:center}
+#asw.on{display:flex}
+#asw .asp0{background:var(--bg);width:100%;max-width:640px;height:88%;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}
+#asw .ash{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+#asw .ash b{font-size:1.05rem}
+#asw .ash button{background:none;border:0;font-size:1.4rem;color:var(--text);cursor:pointer;padding:0 4px}
+#asm{flex:1;overflow:auto;padding:12px 12px 4px}
+.asg{display:flex;margin:6px 0}
+.asg.u{justify-content:flex-end}
+.asg>div{max-width:88%;padding:9px 12px;border-radius:14px;font-size:.92rem;line-height:1.4;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;word-wrap:break-word}
+.asg.u>div{background:var(--accent);color:#fff;border-color:var(--accent)}
+.asg.u img{max-width:140px;border-radius:10px;display:block}
+.asg .wide{max-width:100%;width:100%;white-space:normal}
+.asl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+@media(min-width:560px){.asl{grid-template-columns:1fr 1fr 1fr}}
+.asc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.asc img{width:100%;height:120px;object-fit:cover;background:#eee;display:block}
+.asc.out img{filter:grayscale(.8);opacity:.6}
+.asc .asb{padding:6px 7px;font-size:.78rem;line-height:1.3;flex:1;display:flex;flex-direction:column}
+.asc .asb small{color:var(--muted);display:block;margin-top:2px}
+.asc .asa{display:flex;gap:4px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.asc .asa button,.asbt{flex:1;border:0;border-radius:8px;padding:7px 4px;font-size:.74rem;font-weight:700;cursor:pointer;font-family:inherit;background:var(--chip);color:var(--accent)}
+.asc .asa button.p,.asbt.p{background:var(--accent);color:#fff}
+.asbt{display:inline-block;flex:none;padding:9px 12px;margin:6px 6px 0 0;font-size:.85rem}
+.asbt.wa{background:#25a244;color:#fff}
+#asq{display:flex;gap:6px;overflow-x:auto;padding:4px 12px 6px;scrollbar-width:none}
+#asq::-webkit-scrollbar{display:none}
+#asq button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;padding:7px 11px;font-size:.8rem;cursor:pointer;font-family:inherit;white-space:nowrap}
+#asf{display:flex;gap:6px;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+#asf input{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1rem;font-family:inherit}
+#asf button{border:0;border-radius:12px;padding:0 14px;font-size:1.1rem;cursor:pointer;background:var(--chip);color:var(--accent)}
+#asf button.p{background:var(--accent);color:#fff}
+.astb{width:100%;border-collapse:collapse;margin:6px 0;font-size:.88rem}
+.astb td{padding:3px 0}
+.astb td:last-child{text-align:end;font-weight:700}
+.asmsg{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:8px;font-size:.8rem;white-space:pre-wrap;max-height:160px;overflow:auto;margin-top:6px}
+.asnf{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.asnf button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:99px;padding:7px 12px;cursor:pointer;font-family:inherit}
+.asnf button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.asnf select{padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.card .asr{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 10px}
+.card .asr button{flex:1 1 70px;min-width:0;white-space:normal;line-height:1.2;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:6px 2px;font-size:.74rem;font-weight:700;cursor:pointer;font-family:inherit}
+.card.soldout .asr button[data-as-sim]{background:var(--accent);border-color:var(--accent);color:#fff}
+</style>
+<script>
+/* ===== v11: Papağan Asistan — sohbet, beden, sipariş, benzer/kombin, fotoğrafla arama, sipariş takibi, kişisel yeni gelenler =====
+   Tamamen tarayıcıda çalışır (sunucuya yeni bir şey gerekmez). İsteğe bağlı sunucu uçları:
+   GET /api/track?no=SIPARISNO -> {st:'new'|'prep'|'ship'|'done'}  (yoksa WhatsApp'tan sorma düğmesi çıkar)
+   POST /api/lead gövdesine "pref":{g,a1,a2} eklenir (sunucu isterse hedefli bildirim için kullanır). */
+(function(){
+function D5(a){return {tr:a[0],en:a[1],ru:a[2],ar:a[3],fr:a[4]}}
+var TX={
+as_fab:['✨ Asistan','✨ Assistant','✨ Помощник','✨ المساعد','✨ Assistant'],
+as_title:['Papağan Asistan','Papağan Assistant','Помощник Papağan','مساعد Papağan','Assistant Papağan'],
+as_ph:['Örn: 3 yaş kız için kışlık ne var?','E.g. winter clothes for a 3-year-old girl?','Напр.: что есть зимнее для девочки 3 лет?','مثال: ملابس شتوية لبنت عمرها 3 سنوات؟','Ex. : vêtements d\'hiver pour une fille de 3 ans ?'],
+as_hi:['Merhaba! 👋 Model bulmada, beden seçiminde ve siparişte yardımcı olabilirim. Ne arıyorsunuz?','Hello! 👋 I can help you find models, choose sizes and place your order. What are you looking for?','Здравствуйте! 👋 Помогу подобрать модели, размер и оформить заказ. Что вы ищете?','مرحبًا! 👋 يمكنني مساعدتك في العثور على الموديلات واختيار المقاس وإتمام الطلب. عمّ تبحث؟','Bonjour ! 👋 Je peux vous aider à trouver des modèles, choisir la taille et passer commande. Que cherchez-vous ?'],
+as_c1:['❄️ 3 yaş kız kışlık','❄️ Winter, girl, 3 years','❄️ Зимнее, девочка 3 лет','❄️ شتوي لبنت 3 سنوات','❄️ Hiver fille 3 ans'],
+as_c2:['📏 Beden öner','📏 Size advice','📏 Подобрать размер','📏 اقتراح المقاس','📏 Conseil taille'],
+as_c3:['🛒 Sipariş yardımı','🛒 Order help','🛒 Помощь с заказом','🛒 مساعدة في الطلب','🛒 Aide commande'],
+as_c4:['📷 Fotoğrafla ara','📷 Search by photo','📷 Поиск по фото','📷 البحث بالصورة','📷 Recherche par photo'],
+as_c5:['📦 Siparişim nerede?','📦 Where is my order?','📦 Где мой заказ?','📦 أين طلبي؟','📦 Où est ma commande ?'],
+as_c6:['🔔 Yeni gelenlerden haber ver','🔔 Notify me of new arrivals','🔔 Сообщать о новинках','🔔 أبلغني بالجديد','🔔 Me prévenir des nouveautés'],
+as_c7:['👕 Kombin öner','👕 Outfit ideas','👕 Подобрать образ','👕 اقتراح تنسيق','👕 Idées de tenue'],
+as_found:['{0} model buldum:','I found {0} models:','Нашёл моделей: {0}','وجدت {0} موديل:','J\'ai trouvé {0} modèles :'],
+as_near:['Tam eşleşen yok; en yakın modeller:','No exact match; here are the closest models:','Точных совпадений нет; ближайшие модели:','لا يوجد تطابق تام؛ أقرب الموديلات:','Pas de correspondance exacte ; modèles les plus proches :'],
+as_none:['Bu kriterlere uygun model bulamadım. İsterseniz WhatsApp\'tan sorun.','I couldn\'t find a matching model. You can ask us on WhatsApp.','Подходящих моделей не нашёл. Можно спросить нас в WhatsApp.','لم أجد موديلًا مطابقًا. يمكنك سؤالنا عبر واتساب.','Aucun modèle trouvé. Vous pouvez nous demander sur WhatsApp.'],
+as_crit:['Aradığım: {0}','Looking for: {0}','Ищу: {0}','أبحث عن: {0}','Recherche : {0}'],
+as_all:['Hepsini katalogda göster','Show all in the catalog','Показать все в каталоге','عرض الكل في الكتالوج','Tout voir dans le catalogue'],
+as_help:['Şunları yapabilirim:\n• Yaş, cinsiyet, mevsim, renk ve türe göre model bulma ("5 yaş erkek yazlık")\n• Beden önerisi ("4 yaş, 108 cm")\n• Sipariş hesabı ("B0113 3 seri")\n• Fotoğrafla arama, kombin ve benzer model önerisi\n• Sipariş takibi ve yeni gelenlerden haber','I can:\n• Find models by age, gender, season, colour and type ("5-year-old boy summer")\n• Suggest a size ("4 years, 108 cm")\n• Calculate an order ("B0113 3 packs")\n• Search by photo, suggest outfits and similar models\n• Track your order and tell you about new arrivals','Я умею:\n• Подбирать модели по возрасту, полу, сезону, цвету и типу («мальчик 5 лет летнее»)\n• Подсказывать размер («4 года, 108 см»)\n• Считать заказ («B0113 3 серии»)\n• Искать по фото, подбирать образ и похожие модели\n• Отслеживать заказ и сообщать о новинках','يمكنني:\n• العثور على موديلات حسب العمر والجنس والموسم واللون والنوع ("ولد 5 سنوات صيفي")\n• اقتراح المقاس ("4 سنوات، 108 سم")\n• حساب الطلب ("B0113 3 سلاسل")\n• البحث بالصورة واقتراح التنسيقات والموديلات المشابهة\n• تتبع طلبك وإبلاغك بالجديد','Je peux :\n• Trouver des modèles par âge, sexe, saison, couleur et type (« garçon 5 ans été »)\n• Conseiller une taille (« 4 ans, 108 cm »)\n• Calculer une commande (« B0113 3 lots »)\n• Rechercher par photo, proposer des tenues et des modèles similaires\n• Suivre votre commande et vous prévenir des nouveautés'],
+as_add:['Ekle','Add','В корзину','أضف','Ajouter'],
+as_view:['Gör','View','Смотреть','عرض','Voir'],
+as_sim:['🔁 Benzerleri','🔁 Similar','🔁 Похожие','🔁 مشابه','🔁 Similaires'],
+as_kb:['👕 Kombin','👕 Outfit','👕 Образ','👕 تنسيق','👕 Tenue'],
+as_simh:['"{0}" tükendi. Yerine şu benzer modellere bakabilirsiniz:','"{0}" is sold out. You may like these similar models instead:','«{0}» нет в наличии. Посмотрите похожие модели:','"{0}" نفدت الكمية. قد تعجبك هذه الموديلات المشابهة:','« {0} » est épuisé. Voici des modèles similaires :'],
+as_simh2:['"{0}" modeline benzer modeller:','Models similar to "{0}":','Похожие на «{0}»:','موديلات مشابهة لـ "{0}":','Modèles similaires à « {0} » :'],
+as_simn:['Benzer model bulamadım.','No similar models found.','Похожих моделей не нашёл.','لم أجد موديلات مشابهة.','Aucun modèle similaire.'],
+as_kbh:['"{0}" ile iyi gidecek modeller:','These go well with "{0}":','С «{0}» хорошо сочетаются:','تتناسب مع "{0}":','Va bien avec « {0} » :'],
+as_kbn:['Bu modele uygun kombin bulamadım.','I couldn\'t find a matching outfit for this model.','Не нашёл подходящий образ для этой модели.','لم أجد تنسيقًا مناسبًا لهذا الموديل.','Aucune tenue assortie trouvée pour ce modèle.'],
+as_kbq:['Hangi model için? Model kodunu yazın (örn. B0113) ya da bir kartta "👕 Kombin"e basın.','Which model? Type its code (e.g. B0113) or tap "👕 Outfit" on a card.','Для какой модели? Напишите код (напр. B0113) или нажмите «👕 Образ» на карточке.','لأي موديل؟ اكتب الرمز (مثل B0113) أو اضغط "👕 تنسيق" على البطاقة.','Pour quel modèle ? Tapez son code (ex. B0113) ou touchez « 👕 Tenue » sur une fiche.'],
+as_szq:['Çocuğun yaşını ve boyunu yazın, örn: "4 yaş, 108 cm".','Type the child\'s age and height, e.g. "4 years, 108 cm".','Напишите возраст и рост ребёнка, напр.: «4 года, 108 см».','اكتب عمر الطفل وطوله، مثال: "4 سنوات، 108 سم".','Indiquez l\'âge et la taille de l\'enfant, ex. : « 4 ans, 108 cm ».'],
+as_sz:['Önerilen beden: {0}','Recommended size: {0}','Рекомендуемый размер: {0}','المقاس المقترح: {0}','Taille conseillée : {0}'],
+as_szh:['{0} cm boy için tipik beden.','Typical size for a height of {0} cm.','Типичный размер для роста {0} см.','المقاس المعتاد لطول {0} سم.','Taille habituelle pour {0} cm.'],
+as_sza:['{0} yaş için tipik beden. Boyunu da yazarsanız daha net öneririm.','Typical size for age {0}. Tell me the height for a more precise answer.','Типичный размер для {0} лет. Укажите рост — подскажу точнее.','المقاس المعتاد لعمر {0}. أخبرني بالطول لاقتراح أدق.','Taille habituelle pour {0} ans. Indiquez la taille en cm pour plus de précision.'],
+as_sztall:['Boyu yaşına göre uzun; bir üst beden daha rahat olur.','Tall for their age; one size up will be more comfortable.','Ребёнок высокий для своего возраста — лучше на размер больше.','الطفل طويل بالنسبة لعمره؛ مقاس أكبر سيكون أريح.','Grand pour son âge : une taille au-dessus sera plus confortable.'],
+as_szshort:['Boyu yaşına göre kısa; bu beden daha iyi oturur.','Short for their age; this size will fit better.','Ребёнок невысокий для своего возраста — этот размер сядет лучше.','الطفل قصير بالنسبة لعمره؛ هذا المقاس سيكون أنسب.','Petit pour son âge : cette taille ira mieux.'],
+as_szser:['Not: Toptan satış seri (paket) halindedir; bir seride farklı bedenler bulunur. Bu bedeni içeren modeller:','Note: wholesale is sold in series (packs) with mixed sizes. Models that include this size:','Примечание: опт — сериями (упаковками) разных размеров. Модели с этим размером:','ملاحظة: البيع بالجملة على شكل سلسلة (رزمة) بمقاسات متنوعة. موديلات تتضمن هذا المقاس:','Note : la vente en gros se fait par séries (lots) de tailles assorties. Modèles incluant cette taille :'],
+as_ord_empty:['Sepetiniz boş. Model kodu ve seri sayısı yazarak ekleyebilirsiniz, örn: "B0113 3 seri".','Your cart is empty. Type a model code and number of packs, e.g. "B0113 3 packs".','Корзина пуста. Напишите код модели и число серий, напр.: «B0113 3 серии».','سلتك فارغة. اكتب رمز الموديل وعدد السلاسل، مثال: "B0113 3 سلاسل".','Votre panier est vide. Tapez un code et un nombre de lots, ex. : « B0113 3 lots ».'],
+as_added:['{0}: {1} seri sepete eklendi.','{0}: {1} pack(s) added to the cart.','{0}: добавлено серий — {1}.','{0}: تمت إضافة {1} سلسلة إلى السلة.','{0} : {1} lot(s) ajouté(s) au panier.'],
+as_outx:['"{0}" şu an tükendi, sepete eklenemedi.','"{0}" is sold out and was not added.','«{0}» нет в наличии, не добавлено.','"{0}" نفدت الكمية ولم تتم إضافته.','« {0} » est épuisé et n\'a pas été ajouté.'],
+as_sum:['🧾 Sepet özeti','🧾 Cart summary','🧾 Итог корзины','🧾 ملخص السلة','🧾 Récapitulatif'],
+as_l_packs:['{0} seri · {1} adet','{0} packs · {1} pcs','{0} серий · {1} шт.','{0} سلسلة · {1} قطعة','{0} lots · {1} pièces'],
+as_l_sub:['Ara toplam','Subtotal','Сумма','المجموع الفرعي','Sous-total'],
+as_l_disc:['İndirim (%{0})','Discount ({0}%)','Скидка ({0}%)','خصم ({0}%)','Remise ({0} %)'],
+as_l_tot:['Toplam','Total','Итого','الإجمالي','Total'],
+as_next:['{0} seri daha eklerseniz %{1} indirim kazanırsınız.','Add {0} more pack(s) to get {1}% off.','Добавьте ещё {0} сер. — и скидка {1}%.','أضف {0} سلسلة أخرى لتحصل على خصم {1}%.','Ajoutez {0} lot(s) pour obtenir {1} % de remise.'],
+as_min:['Minimum sipariş {0} seri; {1} seri daha gerekli.','Minimum order is {0} packs; {1} more needed.','Минимальный заказ — {0} серий; нужно ещё {1}.','الحد الأدنى للطلب {0} سلسلة؛ تحتاج {1} أخرى.','Commande minimum : {0} lots ; encore {1}.'],
+as_ship:['🚚 Kargo: ücret ülkeye ve koli ağırlığına göre değişir; siparişinizle birlikte WhatsApp\'tan netleştirilir.','🚚 Shipping: the cost depends on the country and parcel weight; we confirm it with your order on WhatsApp.','🚚 Доставка: стоимость зависит от страны и веса посылки; уточним вместе с заказом в WhatsApp.','🚚 الشحن: تختلف التكلفة حسب البلد ووزن الطرد؛ نؤكدها مع طلبك عبر واتساب.','🚚 Livraison : le coût dépend du pays et du poids du colis ; nous le confirmons avec votre commande sur WhatsApp.'],
+as_msg:['Hazırlanan WhatsApp mesajı:','Prepared WhatsApp message:','Готовое сообщение для WhatsApp:','رسالة واتساب الجاهزة:','Message WhatsApp préparé :'],
+as_opencart:['🛒 Sepeti aç ve gönder','🛒 Open cart & send','🛒 Открыть корзину и отправить','🛒 افتح السلة وأرسل','🛒 Ouvrir le panier et envoyer'],
+as_askship:['🚚 Kargo ücretini sor','🚚 Ask shipping cost','🚚 Узнать стоимость доставки','🚚 اسأل عن تكلفة الشحن','🚚 Demander les frais de port'],
+as_trk_none:['Bu cihazda kayıtlı sipariş yok. Sipariş numaranızı yazın (örn. "sipariş no 1234") ya da WhatsApp\'tan sorun.','No orders saved on this device. Type your order number (e.g. "order no 1234") or ask us on WhatsApp.','На этом устройстве нет заказов. Напишите номер заказа (напр. «заказ № 1234») или спросите в WhatsApp.','لا توجد طلبات محفوظة على هذا الجهاز. اكتب رقم طلبك (مثال: "رقم الطلب 1234") أو اسألنا عبر واتساب.','Aucune commande sur cet appareil. Tapez votre numéro (ex. « commande n° 1234 ») ou demandez sur WhatsApp.'],
+as_trk_list:['Son siparişleriniz:','Your recent orders:','Ваши последние заказы:','طلباتك الأخيرة:','Vos dernières commandes :'],
+as_trk_q:['📲 Durumu WhatsApp\'tan sor','📲 Ask status on WhatsApp','📲 Узнать статус в WhatsApp','📲 اسأل عن الحالة عبر واتساب','📲 Demander le statut sur WhatsApp'],
+as_st:['Durum: {0}','Status: {0}','Статус: {0}','الحالة: {0}','Statut : {0}'],
+as_st_new:['🆕 Alındı','🆕 Received','🆕 Принят','🆕 تم الاستلام','🆕 Reçue'],
+as_st_prep:['📦 Hazırlandı','📦 Packed','📦 Собран','📦 تم التجهيز','📦 Préparée'],
+as_st_ship:['🚚 Kargoda','🚚 Shipped','🚚 Отправлен','🚚 تم الشحن','🚚 Expédiée'],
+as_st_done:['✅ Tamamlandı','✅ Completed','✅ Выполнен','✅ مكتمل','✅ Terminée'],
+as_ono:['Sipariş No','Order No','Заказ №','رقم الطلب','Commande n°'],
+as_nono:['numarasız','no number','без номера','بدون رقم','sans numéro'],
+as_nf_q:['Hangi yeni modellerden haber almak istersiniz?','Which new arrivals should we tell you about?','О каких новинках сообщать?','ما الموديلات الجديدة التي تهمك؟','Quelles nouveautés vous intéressent ?'],
+as_nf_age:['Yaş:','Age:','Возраст:','العمر:','Âge :'],
+as_nf_save:['✅ Kaydet ve haber ver','✅ Save & notify me','✅ Сохранить и подписаться','✅ احفظ وأبلغني','✅ Enregistrer et me prévenir'],
+as_nf_ok:['Tercihiniz kaydedildi. Siteyi her açtığınızda size uygun yeni modelleri ayrıca göstereceğim.','Saved. Each time you open the site I\'ll highlight the new models that match.','Сохранено. При каждом открытии сайта покажу подходящие новинки.','تم الحفظ. في كل مرة تفتح الموقع سأعرض لك الموديلات الجديدة المناسبة.','Enregistré. À chaque visite, je vous montrerai les nouveautés qui correspondent.'],
+as_nf_new:['🎉 Size uygun {0} yeni model var','🎉 {0} new models for you','🎉 Для вас {0} новинок','🎉 لديك {0} موديل جديد مناسب','🎉 {0} nouveautés pour vous'],
+as_nf_list:['Size uygun yeni modeller:','New models that match your choice:','Подходящие новинки:','موديلات جديدة تناسب اختيارك:','Nouveautés qui vous correspondent :'],
+as_any:['Hepsi','All','Все','الكل','Tous'],
+as_ph_q:['Bir kıyafet fotoğrafı seçin; renk ve desenine göre katalogdan benzerlerini bulayım.','Choose a photo of a garment; I\'ll find similar models by colour and pattern.','Выберите фото одежды — найду похожие модели по цвету и узору.','اختر صورة لقطعة ملابس؛ سأجد موديلات مشابهة حسب اللون والنقش.','Choisissez une photo de vêtement ; je trouverai des modèles similaires par couleur et motif.'],
+as_ph_pick:['📷 Fotoğraf seç','📷 Choose photo','📷 Выбрать фото','📷 اختر صورة','📷 Choisir une photo'],
+as_ph_busy:['Fotoğraf karşılaştırılıyor… {0}/{1}','Comparing… {0}/{1}','Сравниваю… {0}/{1}','جارٍ المقارنة… {0}/{1}','Comparaison… {0}/{1}'],
+as_ph_res:['Fotoğrafınıza en çok benzeyen modeller ({0}):','Closest to your photo ({0}):','Больше всего похожи на ваше фото ({0}):','الأقرب إلى صورتك ({0}):','Les plus proches de votre photo ({0}) :'],
+as_ph_err:['Fotoğraf okunamadı, başka bir fotoğraf deneyin.','Couldn\'t read the photo, please try another one.','Не удалось прочитать фото, попробуйте другое.','تعذرت قراءة الصورة، جرّب صورة أخرى.','Photo illisible, essayez-en une autre.'],
+as_winter:['kışlık','winter','зимнее','شتوي','hiver'],
+as_summer:['yazlık','summer','летнее','صيفي','été'],
+as_upto:['en fazla {0} $','up to {0} $','до {0} $','حتى {0} $','jusqu\'à {0} $']
+};
+var K;for(K in TX)TX[K]=D5(TX[K]);Object.assign(I18N,TX);
+
+/* ---------- yardımcılar ---------- */
+var LI=function(){return ({tr:0,en:1,ru:2,ar:3,fr:4})[LANG]||0};
+function norm(s){s=String(s==null?'':s).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632});s=fold(s);
+ try{s=s.normalize('NFD')}catch(e){}return s.replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g,'').replace(/ё/g,'е')}
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function inStock(p){return p.stock!=='out'}
+function gOk(p,g){if(!g)return true;var x=gnd(p);return !x||x==='unisex'||x===g}
+function aOk(p,a1,a2){if(a1==null)return true;if(a2==null)a2=a1;var mn=+p.min||0,mx=+p.max||0;if(!mx)return true;return mn<=a2&&mx>=a1}
+function pText(p){return norm((p.name||'')+' '+(p.items||[]).join(' ')+' '+(p.tag||'')+' '+(p.fabric||''))}
+var RXW=/\bkis(lik|luk)?\b|kislik|\bmont|kaban|polar|sardon|kapson|kapus|sweat|esofman|kazak|triko|hirka|\byun|pelus|kadife|uzun kol|termal|\bbot\b|bere|atki|winter|fleece/;
+var RXS=/\byaz(lik)?\b|\bsort|kisa kol|atlet|keten|plaj|mayo|bermuda|askili|tisort|summer|short/;
+function season(p){var t=pText(p),w=(t.match(new RegExp(RXW.source,'g'))||[]).length,s=(t.match(new RegExp(RXS.source,'g'))||[]).length;
+ if(w>s)return 'w';if(s>w)return 's';if(p.coll==='season'){var m=new Date().getMonth();return (m>=9||m<=2)?'w':'s'}return ''}
+var GRP={TOP:['Tişört','Gömlek','Sweatshirt'],BOT:['Şort','Pantolon','Kot','Etek'],OUT:['Mont','Ceket'],FULL:['Takım','Eşofman','Elbise','Tulum']};
+function grp(p){var t=prodTypes(p),g=[];Object.keys(GRP).forEach(function(k){if(GRP[k].some(function(x){return t.indexOf(x)>-1}))g.push(k)});return g}
+var NEUC={'Siyah':1,'Beyaz':1,'Gri':1,'Lacivert':1,'Bej':1,'Krem':1,'Kot mavisi':1};
+function ageOv(p,q){var a=+p.min||0,b=+p.max||18,c=+q.min||0,d=+q.max||18;return Math.max(0,Math.min(b,d)-Math.max(a,c)+1)}
+function priceTxt(p){return (typeof pw==='function'?pw(p.price):n2(p.price)+' $')}
+function ageTxt(p){if(p.ageTxt)return esc(p.ageTxt);return p.max?T('yrs',[(+p.min||0)+'–'+p.max]):''}
+
+/* ---------- arayüz ---------- */
+var fab=document.createElement('button');fab.id='asfab';fab.type='button';document.body.appendChild(fab);
+var nb=document.createElement('div');nb.id='asnew';nb.innerHTML='<span></span><i data-as-nx>✕</i>';document.body.appendChild(nb);
+var W=document.createElement('div');W.id='asw';
+W.innerHTML='<div class="asp0"><div class="ash"><b id="ast"></b><button type="button" id="asx" aria-label="close">✕</button></div><div id="asm"></div><div id="asq"></div><form id="asf" autocomplete="off"><button type="button" id="asph" aria-label="photo">📷</button><input id="asi" dir="auto" enterkeyhint="send"><button class="p" type="submit" aria-label="send">➤</button></form><input type="file" id="asfile" accept="image/*" hidden></div>';
+document.body.appendChild(W);
+var M=W.querySelector('#asm'),started=false;
+function labels(){fab.textContent=T('as_fab');$('ast').textContent=T('as_title');$('asi').placeholder=T('as_ph');
+ $('asq').innerHTML=['as_c1','as_c2','as_c3','as_c4','as_c7','as_c5','as_c6'].map(function(k){return '<button type="button" data-as-chip="'+k+'">'+esc(T(k))+'</button>'}).join('')}
+labels();
+var _sl=setLang;setLang=function(l){_sl(l);labels();checkNew()};
+function open(){W.classList.add('on');if(!started){started=true;bot(esc(T('as_hi')))}setTimeout(function(){M.scrollTop=M.scrollHeight},30)}
+function close(){W.classList.remove('on')}
+fab.onclick=open;$('asx').onclick=close;W.addEventListener('click',function(e){if(e.target===W)close()});
+function add(html,who){var d=document.createElement('div');d.className='asg '+(who||'b');d.innerHTML='<div'+(who==='w'?' class="wide"':'')+' dir="auto">'+html+'</div>';
+ if(who==='w')d.className='asg b';M.appendChild(d);M.scrollTop=M.scrollHeight;return d.firstChild}
+function bot(h){return add(h,'b')}
+function wide(h){return add(h,'w')}
+function user(t){add(esc(t),'u')}
+function mini(p){var o=!inStock(p),im=(p.imgs&&p.imgs[0])?'<img src="'+esc(p.imgs[0])+'" loading="lazy" alt="">':'<img alt="">';
+ return '<div class="asc'+(o?' out':'')+'">'+im+'<div class="asb"><b>'+esc(p.code)+'</b>'+esc(p.name||'')+'<small>'+priceTxt(p)+' · '+esc(T('packp',[pk(p)]))+'</small><small>'+ageTxt(p)+(o?' · <b style="color:#c92a2a">'+esc(T('soldout'))+'</b>':(p.stock==='low'?' · <b style="color:#e8590c">'+esc(T('lowst'))+'</b>':''))+'</small>'+
+ '<div class="asa">'+(o?'<button type="button" class="p" data-as-sim="'+p.id+'">'+esc(T('as_sim'))+'</button>':'<button type="button" class="p" data-add="'+p.id+'">'+esc(T('as_add'))+'</button>')+'<button type="button" data-as-go="'+p.id+'">'+esc(T('as_view'))+'</button><button type="button" data-as-kb="'+p.id+'">👕</button></div></div></div>'}
+function list(title,L,extra){return wide(esc(title)+'<div class="asl">'+L.map(mini).join('')+'</div>'+(extra||''))}
+
+/* ---------- anlama (5 dil) ---------- */
+var RX={
+ age:/(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?\s*(?:yas|y\b|yo\b|yrs?\b|years?|year-old|лет|год|года|سنة|سنوات|سنين|سنه|ans?\b)/,
+ age2:/(?:age|возраст|عمر|yasi)\s*:?\s*(\d{1,2})/,
+ h:/(\d{2,3})\s*(?:cm|см|سم)/, h2:/(?:\bboyu?|height|tall|рост|طول|taille)\D{0,10}(\d{2,3})/,
+ girl:/\bkiz|girl|daughter|девоч|доч|بنت|بنات|فتا|fille/, boy:/erkek|oglan|\bboys?\b|\bsons?\b|мальч|сын|ولد|اولاد|صبي|garcon|fils\b/,
+ win:/\bkis(lik|luk|in)?\b|winter|зим|شتا|شتوي|hiver/, sum:/\byaz(lik|in)?\b|summer|летн|лето|صيف|\bete\b/,
+ price:/(\d+(?:[.,]\d+)?)\s*(?:\$|usd|dolar|dollars?|долл|دولار)|\$\s*(\d+(?:[.,]\d+)?)/,
+ qty:/(\d{1,3})\s*(?:seri|paket|packs?|series|sets?|lots?|сери|упаков|سلسل|رزم)/,
+ ono:/(?:\bno\b|#|№|numara|номер|رقم|n°|n\s?o)\s*[:.]?\s*([a-z0-9-]{3,})/,
+ track:/nerede|nerde|takip|durum|track|where.*order|status|статус|где.*заказ|отслед|تتبع|اين طلب|suivi|ou est ma commande|statut/,
+ size:/beden|olcu|\bsize|height|размер|рост|مقاس|طول|taille|\bboyu?\s*:?\s*\d|\d{2,3}\s*(?:cm|см|سم)/,
+ outfit:/kombin|outfit|\bmatch|combine|образ|сочета|تنسيق|tenue|assort/,
+ notify:/haber ver|bildirim|notify|notif|alert|уведом|сообщ|اشعار|ابلغ|previen|alerte/,
+ photo:/fotograf|\bfoto|photo|picture|image|resim|фото|картин|صور/,
+ order:/siparis|\border|kargo|shipping|deliver|fiyat|price|toplam|sepet|cart|indirim|discount|заказ|доставк|цен|корзин|скидк|طلب|شحن|سعر|سلة|خصم|commande|livraison|prix|panier|remise/,
+ sim:/benzer|similar|alternatif|alternative|yerine|instead|похож|замен|مشابه|بديل|similaire|remplac/
+};
+function typesIn(t){var out=[];Object.keys(TYPN).forEach(function(k){var hit=TYPR[k].test(t)||TYPN[k].some(function(n){n=norm(n);return n.length>=3&&(/[a-z]/.test(n)?new RegExp('(^|[^a-z])'+n.replace(/[-]/g,'.?')+'s?($|[^a-z])').test(t):t.indexOf(n.slice(0,Math.max(4,n.length-2)))>-1)});if(hit)out.push(k)});
+ if(out.indexOf('Tişört')>-1&&!/gomlek|chemise|рубаш|قميص|(^|[^-t])shirt/.test(t.replace(/t-?shirt|sweatshirt/g,'')))out=out.filter(function(x){return x!=='Gömlek'});
+ if(out.indexOf('Sweatshirt')>-1&&!/(^|[^-t])shirt/.test(t.replace(/t-?shirt|sweatshirt/g,'')))out=out.filter(function(x){return x!=='Gömlek'});
+ return out}
+function colorsIn(t){var out=[];Object.keys(COLN).forEach(function(k){var ns=[k,COLN[k].en,COLN[k].ru,COLN[k].ar,COLN[k].fr];if(ns.some(function(n){n=norm(n);if(!n)return false;
+ return /[a-z]/.test(n)?new RegExp('(^|[^a-z])'+n+'($|[^a-z])').test(t):t.indexOf(n.slice(0,Math.max(4,n.length-2)))>-1}))out.push(k)});return out}
+function codesIn(raw){var c=ckey(raw),r=norm(raw),L=[];D.products.forEach(function(p){var k=ckey(p.code);if(k.length<2)return;
+ if(k.length>=4?c.indexOf(k)>-1:new RegExp('(^|[^a-z0-9])'+k.split('').join('[\\s-]?')+'($|[^a-z0-9])').test(r))L.push(p)});
+ L.sort(function(a,b){return ckey(b.code).length-ckey(a.code).length});return L}
+function parse(raw){var t=norm(raw),f={},m;
+ m=RX.age.exec(t);if(m&&+m[1]<=16){f.a1=+m[1];f.a2=m[2]&&+m[2]<=16?+m[2]:f.a1;if(f.a2<f.a1){var x=f.a1;f.a1=f.a2;f.a2=x}}
+ else if((m=RX.age2.exec(t))&&+m[1]<=16){f.a1=f.a2=+m[1]}
+ m=RX.h.exec(t)||RX.h2.exec(t);if(m&&+m[1]>=50&&+m[1]<=190)f.h=+m[1];
+ var gi=RX.girl.test(t),bo=RX.boy.test(t);if(gi&&!bo)f.g='kiz';else if(bo&&!gi)f.g='erkek';
+ if(RX.win.test(t))f.s='w';else if(RX.sum.test(t))f.s='s';
+ f.ty=typesIn(t);f.co=colorsIn(t);
+ m=RX.price.exec(t);if(m)f.mp=num(m[1]||m[2]);
+ m=RX.qty.exec(t);if(m)f.q=+m[1];
+ f.codes=codesIn(raw);
+ m=RX.ono.exec(t);if(m&&/\d/.test(m[1]))f.ono=m[1].toUpperCase();
+ f.t=t;return f}
+function hasFilt(f){return f.a1!=null||f.g||f.s||f.ty.length||f.co.length||f.mp}
+
+/* ---------- arama ---------- */
+function search(f){var base=D.products.filter(function(p){return gOk(p,f.g)&&aOk(p,f.a1,f.a2)});
+ var soft=[['co',function(p){return !f.co.length||(p.colors||[]).some(function(c){return f.co.indexOf(c)>-1})||f.co.some(function(c){return pText(p).indexOf(norm(c))>-1})}],
+  ['ty',function(p){return !f.ty.length||prodTypes(p).some(function(x){return f.ty.indexOf(x)>-1})}],
+  ['s',function(p){return !f.s||season(p)===f.s}],
+  ['mp',function(p){return !f.mp||cp(p.price)<=f.mp}]];
+ var dropped=0,r=[];
+ for(var i=0;i<=soft.length;i++){var act=soft.slice(i);r=base.filter(function(p){return act.every(function(x){return x[1](p)})});if(r.length)break;dropped++}
+ if(f.s&&dropped>=3){/* mevsim tutmadıysa belirsizleri (mevsimsiz) öne al */r=base.filter(function(p){return season(p)!==(f.s==='w'?'s':'w')})}
+ r=r.slice().sort(function(a,b){return (inStock(b)-inStock(a))||((isNewP(b)?1:0)-(isNewP(a)?1:0))||((b.coll==='best')-(a.coll==='best'))});
+ return {r:r,near:dropped>0&&r.length>0}}
+function critTxt(f){var c=[];if(f.g)c.push(T(f.g==='kiz'?'girl':'boy'));if(f.a1!=null)c.push(T('yrs',[f.a1===f.a2?f.a1:f.a1+'–'+f.a2]));
+ if(f.s)c.push(T(f.s==='w'?'as_winter':'as_summer'));f.ty.forEach(function(k){c.push(TYPN[k][LI()])});f.co.forEach(function(k){c.push(colLabel(k))});if(f.mp)c.push(T('as_upto',[f.mp]));return c.join(' · ')}
+var LASTF=null;
+function doSearch(f){var x=search(f);LASTF=f;
+ if(!x.r.length){bot(esc(T('as_none'))+'<br><button type="button" class="asbt wa" data-as-wa="1">WhatsApp</button>');return}
+ list(T('as_crit',[critTxt(f)])+'\n'+(x.near?T('as_near'):T('as_found',[x.r.length])),x.r.slice(0,6),'<button type="button" class="asbt" data-as-all="1">'+esc(T('as_all'))+'</button>')}
+
+/* ---------- benzer / kombin ---------- */
+function simScore(p,q){var s=0,gp=gnd(p),gq=gnd(q);if(!gp||!gq||gp===gq||gq==='unisex'||gp==='unisex')s+=3;else return -1;
+ var ov=ageOv(p,q);if(!ov)return -1;s+=Math.min(3,ov);
+ var tp=prodTypes(p),tq=prodTypes(q);tp.forEach(function(x){if(tq.indexOf(x)>-1)s+=2});
+ if(season(p)&&season(p)===season(q))s+=1.5;if(p.coll&&p.coll===q.coll)s+=.5;
+ (p.colors||[]).forEach(function(c){if((q.colors||[]).indexOf(c)>-1)s+=.5});
+ var d=Math.abs((+p.price||0)-(+q.price||0))/Math.max(1,+p.price||1);s+=Math.max(0,1.5-d*3);return s}
+function similar(p,n){return D.products.filter(function(q){return q!==p&&inStock(q)}).map(function(q){return [q,simScore(p,q)]}).filter(function(x){return x[1]>=4}).sort(function(a,b){return b[1]-a[1]}).slice(0,n||6).map(function(x){return x[0]})}
+var COMP={TOP:['BOT','OUT'],BOT:['TOP','OUT'],OUT:['FULL','TOP','BOT'],FULL:['OUT']};
+function outfit(p,n){var gp=grp(p),want={};gp.forEach(function(g){COMP[g].forEach(function(x){want[x]=1})});if(!gp.length)want={OUT:1,TOP:1,BOT:1};
+ var tp=prodTypes(p),sp=season(p);
+ return D.products.filter(function(q){return q!==p&&inStock(q)}).map(function(q){var gq=gnd(q),g0=gnd(p);if(g0&&gq&&g0!=='unisex'&&gq!=='unisex'&&g0!==gq)return [q,-1];
+  if(!ageOv(p,q))return [q,-1];var gg=grp(q),s=0;if(gg.some(function(x){return want[x]}))s+=3;else return [q,-1];
+  if(prodTypes(q).some(function(x){return tp.indexOf(x)>-1}))s-=2;
+  var cq=q.colors||[],cp0=p.colors||[];if(cq.some(function(c){return cp0.indexOf(c)>-1||NEUC[c]})||cp0.some(function(c){return NEUC[c]}))s+=1;
+  var sq=season(q);if(sp&&sq&&sp!==sq)s-=2;else if(sp&&sq===sp)s+=1;return [q,s]})
+ .filter(function(x){return x[1]>=2}).sort(function(a,b){return b[1]-a[1]}).slice(0,n||4).map(function(x){return x[0]})}
+function showSim(p){var L=similar(p);if(!L.length){bot(esc(T('as_simn')));return}list(T(inStock(p)?'as_simh2':'as_simh',[p.code]),L)}
+function showKb(p){var L=outfit(p);if(!L.length){bot(esc(T('as_kbn')));return}list(T('as_kbh',[p.code]),L)}
+
+/* ---------- beden ---------- */
+/* sitenin standart bedenleri (STD) ve yaklaşık boy aralıkları (cm) */
+var SZ=[[1,2,80,92],[2,3,92,98],[3,4,98,104],[4,5,104,110],[5,6,110,116],[7,8,116,128],[9,10,128,140],[11,12,140,152],[13,14,152,164],[15,16,164,176]];
+function szByH(h){for(var i=0;i<SZ.length;i++)if(h<SZ[i][3])return SZ[i];return SZ[SZ.length-1]}
+function szByA(a){a=Math.max(1,a);for(var i=0;i<SZ.length;i++)if(SZ[i][1]>a)return SZ[i];return SZ[SZ.length-1]}
+function sizeRanges(p){var out=[];(p.sizes||[]).forEach(function(s){var m=/(\d{1,2})\s*[-–\/]\s*(\d{1,2})/.exec(String(s));if(m)out.push([+m[1],+m[2],s]);else{m=/^\s*(\d{1,2})\b/.exec(String(s));if(m)out.push([+m[1],+m[1],s])}});
+ if(!out.length&&p.max)out.push([+p.min||0,+p.max,'']);return out}
+function fitSize(p,z){var R=sizeRanges(p),best=null;R.forEach(function(r){if(r[1]>=z[1]&&r[0]<=z[1]&&(!best||r[1]-r[0]<best[1]-best[0]))best=r});
+ if(!best)R.forEach(function(r){if(r[0]<=z[0]&&r[1]>=z[0]&&(!best||r[1]-r[0]<best[1]-best[0]))best=r});return best}
+function doSize(f){if(f.h==null&&f.a1==null){bot(esc(T('as_szq')));return}
+ var z=f.h!=null?szByH(f.h):szByA(f.a1),lab=T('yrs',[z[0]+'-'+z[1]]),note=f.h!=null?T('as_szh',[f.h]):T('as_sza',[f.a1]);
+ if(f.h!=null&&f.a1!=null){var za=szByA(f.a1);if(z[0]>za[0])note+='\n'+T('as_sztall');else if(z[0]<za[0])note+='\n'+T('as_szshort')}
+ var L=D.products.filter(function(p){return inStock(p)&&gOk(p,f.g)&&fitSize(p,z)}).slice(0,6);
+ var h='<b>'+esc(T('as_sz',[lab]))+'</b>\n'+esc(note);
+ if(L.length)list('',L).insertAdjacentHTML('afterbegin',h+'\n\n'+esc(T('as_szser')));else bot(h)}
+
+/* ---------- sipariş yardımı ---------- */
+function cartStat(){var n=0,pcs=0,sum=0;Object.keys(cart).map(cparse).filter(Boolean).forEach(function(x){var c=cart[x.k];if(!(c>0))return;n+=c;pcs+=c*pk(x.p);sum+=x.p.price*pk(x.p)*c});
+ var pc=Math.max(discPct(n),CUST?CUST.pct:0);return {n:n,pcs:pcs,sum:sum,pc:pc,net:sum*(100-pc)/100}}
+function addQty(p,q){if(!inStock(p)){bot(esc(T('as_outx',[p.code])));return false}cart[p.id]=Math.min(999,(cart[p.id]||0)+q);upd();return true}
+function doOrder(pre){var s=cartStat();if(!s.n){bot((pre?pre+'\n':'')+esc(T('as_ord_empty')));return}
+ var h=(pre?pre+'\n':'')+'<b>'+esc(T('as_sum'))+'</b><table class="astb"><tr><td>'+esc(T('as_l_packs',[s.n,s.pcs]))+'</td><td></td></tr><tr><td>'+esc(T('as_l_sub'))+'</td><td>'+n2(s.sum)+' $</td></tr>'+
+  (s.pc?'<tr><td>'+esc(T('as_l_disc',[s.pc]))+'</td><td>-'+n2(s.sum-s.net)+' $</td></tr>':'')+'<tr><td>'+esc(T('as_l_tot'))+'</td><td>'+n2(s.net)+' $ <small style="font-weight:400">≈ '+tl(s.net)+' ₺</small></td></tr></table>';
+ var nx=TIERS.filter(function(t){return s.n<t.min&&t.pct>s.pc}).sort(function(a,b){return a.min-b.min})[0];if(nx)h+='🎁 '+esc(T('as_next',[nx.min-s.n,nx.pct]))+'\n';
+ var mn=minNeed();if(mn&&s.n<mn)h+='⚠️ '+esc(T('as_min',[mn,mn-s.n]))+'\n';
+ h+=esc(T('as_ship'));
+ if(SEND&&SEND.t)h+='\n<small>'+esc(T('as_msg'))+'</small><div class="asmsg" dir="auto">'+esc(SEND.t)+'</div>';
+ h+='<div><button type="button" class="asbt p" data-as-cart="1">'+esc(T('as_opencart'))+'</button><button type="button" class="asbt" data-as-ship="1">'+esc(T('as_askship'))+'</button></div>';
+ wide(h)}
+
+/* ---------- sipariş takibi ---------- */
+var TRACK='/api/track?no=';
+function ordersLocal(){var L=ls('pkw_ords')||[];var o=typeof lastOrder==='function'?lastOrder():null;if(o&&!L.some(function(x){return x.t===o.t}))L.unshift({no:o.no||'',t:o.t||0});return L.slice(0,6)}
+if(typeof registerOrder==='function'){var _ro=registerOrder;registerOrder=function(){var s=cartStat(),L=orderLines().map(function(x){return x.c+' ×'+x.k});
+ return _ro().then(function(no){var A=ls('pkw_ords')||[];A.unshift({no:no||'',t:Date.now(),tot:Math.round(s.net*100)/100,it:L.slice(0,8)});ls('pkw_ords',A.slice(0,10));return no})}}
+function stLabel(k){return T('as_st_'+k)||k}
+function qStatus(no,el){if(!no||!API)return;var done=0;var tm=setTimeout(function(){done=1},6000);
+ api(TRACK+encodeURIComponent(no)).then(function(j){clearTimeout(tm);if(done||!j||!j.st||!TX['as_st_'+j.st])return;el.innerHTML='<b>'+esc(T('as_st',[stLabel(j.st)]))+'</b>'}).catch(function(){})}
+function doTrack(f){var L=ordersLocal();if(f.ono&&!L.some(function(o){return String(o.no).toUpperCase()===f.ono}))L.unshift({no:f.ono,t:0});
+ if(!L.length){bot(esc(T('as_trk_none'))+'<br><button type="button" class="asbt wa" data-as-trk="">'+esc(T('as_trk_q'))+'</button>');return}
+ var h='<b>'+esc(T('as_trk_list'))+'</b>';L.forEach(function(o,i){h+='<div style="border-top:1px dashed var(--line);margin-top:8px;padding-top:8px">'+esc(T('as_ono'))+': <b dir="ltr">'+esc(o.no||T('as_nono'))+'</b>'+(o.t?' · '+new Date(o.t).toLocaleDateString(LOC()):'')+(o.tot?' · '+n2(o.tot)+' $':'')+(o.it&&o.it.length?'<br><small>'+esc(o.it.join(', '))+'</small>':'')+'<div id="asst'+i+'"></div><button type="button" class="asbt wa" data-as-trk="'+esc(o.no||'')+'">'+esc(T('as_trk_q'))+'</button></div>'});
+ wide(h);L.forEach(function(o,i){qStatus(o.no,$('asst'+i))})}
+
+/* ---------- kişisel yeni gelen bildirimi ---------- */
+window.asPref=function(){return ls('pkw_pref')};
+window.asLead=function(o){var p=ls('pkw_pref');if(p)o.pref=p;return o};
+function prefOk(p,P){return gOk(p,P.g)&&aOk(p,P.a1,P.a2)}
+function newFor(P){var seen=ls('pkw_nseen')||{};return D.products.filter(function(p){return isNewP(p)&&inStock(p)&&prefOk(p,P)&&!seen[p.id]})}
+function markSeen(L){var seen=ls('pkw_nseen')||{};L.forEach(function(p){seen[p.id]=1});ls('pkw_nseen',seen)}
+function checkNew(){var P=ls('pkw_pref');if(!P||!D.products.length||!window.PDONE){nb.classList.remove('on');return}var L=newFor(P);
+ if(!L.length){nb.classList.remove('on');return}nb.firstChild.textContent=T('as_nf_new',[L.length]);nb.classList.add('on')}
+function showNew(){var P=ls('pkw_pref')||{};var L=newFor(P);nb.classList.remove('on');open();if(L.length){list(T('as_nf_list'),L.slice(0,9));markSeen(L)}}
+nb.addEventListener('click',function(e){if(e.target.hasAttribute('data-as-nx')){nb.classList.remove('on');markSeen(newFor(ls('pkw_pref')||{}));return}showNew()});
+if(typeof renderNew==='function'){var _rn=renderNew;renderNew=function(){_rn.apply(this,arguments);try{checkNew()}catch(e){}}}
+setTimeout(checkNew,4000);
+function doNotify(){var P=ls('pkw_pref')||{g:'',a1:null,a2:null},opt='<option value="">–</option>';for(var i=0;i<=16;i++)opt+='<option value="'+i+'">'+i+'</option>';
+ var el=wide('<b>'+esc(T('as_nf_q'))+'</b><div class="asnf" data-as-nfg="1">'+[['',T('as_any')],['kiz',T('girl')],['erkek',T('boy')]].map(function(x){return '<button type="button" data-g="'+x[0]+'"'+((P.g||'')===x[0]?' class="on"':'')+'>'+esc(x[1])+'</button>'}).join('')+'</div>'+
+  '<div class="asnf">'+esc(T('as_nf_age'))+' <select data-a="1">'+opt+'</select> – <select data-a="2">'+opt+'</select></div><button type="button" class="asbt p" data-as-nfs="1">'+esc(T('as_nf_save'))+'</button>');
+ var s=el.querySelectorAll('select');if(P.a1!=null)s[0].value=P.a1;if(P.a2!=null)s[1].value=P.a2;
+ [].forEach.call(el.querySelectorAll('[data-g]'),function(b){b.onclick=function(){[].forEach.call(el.querySelectorAll('[data-g]'),function(x){x.classList.remove('on')});b.classList.add('on')}});
+ el.querySelector('[data-as-nfs]').onclick=function(){var g=(el.querySelector('[data-g].on')||{getAttribute:function(){return ''}}).getAttribute('data-g')||'',a1=s[0].value===''?null:+s[0].value,a2=s[1].value===''?a1:+s[1].value;
+  if(a1==null&&a2!=null)a1=0;if(a1!=null&&a2!=null&&a2<a1){var x=a1;a1=a2;a2=x}
+  ls('pkw_pref',{g:g,a1:a1,a2:a2});bot(esc(T('as_nf_ok')));
+  /* daha önce görülmüş saymak için şimdiki yenileri işaretleme yok: uygun olanlar hemen gösterilsin */
+  var L=newFor({g:g,a1:a1,a2:a2});if(L.length){list(T('as_nf_list'),L.slice(0,9));markSeen(L)}
+  if($('nfy'))setTimeout(function(){$('nfy').click()},400)}}
+
+/* ---------- fotoğrafla arama ---------- */
+function feat(im){try{var S=48,c=document.createElement('canvas');c.width=S;c.height=S;var x=c.getContext('2d');x.drawImage(im,0,0,S,S);var d=x.getImageData(0,0,S,S).data;
+ var br=0,bg=0,bb=0,bn=0,i,y,xx,o;for(y=0;y<S;y++)for(xx=0;xx<S;xx++)if(xx<3||xx>=S-3||y<3||y>=S-3){o=(y*S+xx)*4;br+=d[o];bg+=d[o+1];bb+=d[o+2];bn++}br/=bn;bg/=bn;bb/=bn;
+ function hist(fg){var H=new Array(27);for(i=0;i<27;i++)H[i]=0;var n=0;for(o=0;o<d.length;o+=4){var r=d[o],g=d[o+1],b=d[o+2];if(fg&&Math.abs(r-br)+Math.abs(g-bg)+Math.abs(b-bb)<60)continue;
+  var q=hsl(r,g,b),k;if(q[1]<.15||q[2]<.12||q[2]>.92)k=24+(q[2]<.35?0:q[2]<.75?1:2);else k=Math.floor(((q[0]%360)+360)%360/30)*2+(q[2]<.45?0:1);H[k]++;n++}
+  return n?H.map(function(v){return Math.round(v/n*1000)/1000}):null}
+ var H=hist(true);if(!H||H.reduce(function(a,b){return a+b},0)<.5)H=hist(false);
+ var fgn=0;for(o=0;o<d.length;o+=4)if(Math.abs(d[o]-br)+Math.abs(d[o+1]-bg)+Math.abs(d[o+2]-bb)>=60)fgn++;if(fgn<S*S*.04)H=hist(false);return H}catch(e){return null}}
+function inter(a,b){var s=0;for(var i=0;i<a.length;i++)s+=Math.min(a[i],b[i]);return s}
+var FC=ls('pkw_phf')||{};
+function featUrl(u){if(FC[u])return Promise.resolve(FC[u]);return loadCI(u).then(function(im){if(!im)return null;var f=feat(im);if(f)FC[u]=f;return f})}
+function photoSearch(file){var url=URL.createObjectURL(file);add('<img src="'+url+'" alt="">','u');
+ var im=new Image();im.onload=function(){var qf=feat(im),qc=[];try{qc=photoColors(im)}catch(e){}
+  if(!qf){bot(esc(T('as_ph_err')));return}
+  var P=D.products.slice(),jobs=[],done=0,el=bot(esc(T('as_ph_busy',[0,P.length])));
+  P.forEach(function(p){jobs.push(p)});var sc={},k=0;
+  function score(p){var us=(p.imgs||[]).slice(0,2);return Promise.all(us.map(featUrl)).then(function(fs){var b=0,ok=0;fs.forEach(function(f){if(f){ok=1;b=Math.max(b,inter(qf,f))}});
+   if(!ok)b=.35*((p.colors||[]).filter(function(c){return qc.indexOf(c)>-1}).length/Math.max(1,qc.length));sc[p.id]=b})}
+  function worker(){if(!jobs.length)return Promise.resolve();var p=jobs.shift();return score(p).catch(function(){}).then(function(){done++;if(done%4===0||done===P.length)el.textContent=T('as_ph_busy',[done,P.length]);return worker()})}
+  Promise.all([worker(),worker(),worker(),worker(),worker()]).then(function(){try{var keys=Object.keys(FC);if(keys.length>800)keys.slice(0,keys.length-800).forEach(function(u){delete FC[u]});localStorage.setItem('pkw_phf',JSON.stringify(FC))}catch(e){}
+   var L=P.filter(function(p){return sc[p.id]>.2}).sort(function(a,b){return (sc[b.id]+(inStock(b)?.05:0))-(sc[a.id]+(inStock(a)?.05:0))}).slice(0,6);el.parentNode.parentNode.removeChild(el.parentNode);
+   if(!L.length){bot(esc(T('as_none')));return}list(T('as_ph_res',[qc.map(colLabel).join(', ')||'—']),L)})};
+ im.onerror=function(){bot(esc(T('as_ph_err')))};im.src=url}
+$('asph').onclick=function(){$('asfile').click()};
+$('asfile').onchange=function(){var f=this.files&&this.files[0];this.value='';if(f){open();photoSearch(f)}};
+
+/* ---------- yönlendirme ---------- */
+function handle(raw){raw=String(raw||'').trim();if(!raw)return;user(raw);var f=parse(raw),t=f.t,p=f.codes[0];
+ if(p&&f.q){var ok=addQty(p,f.q);doOrder(ok?esc(T('as_added',[p.code,f.q])):'');return}
+ if(RX.track.test(t)&&(RX.order.test(t)||f.ono||/nerede|nerde|takip|track|отслед|تتبع|suivi/.test(t))){doTrack(f);return}
+ if(RX.notify.test(t)){doNotify();return}
+ if(RX.photo.test(t)&&!hasFilt(f)&&!p){bot(esc(T('as_ph_q'))+'<br><button type="button" class="asbt p" data-as-pick="1">'+esc(T('as_ph_pick'))+'</button>');return}
+ if(RX.size.test(t)||(f.h!=null)){doSize(f);return}
+ if(RX.outfit.test(t)){if(p)showKb(p);else bot(esc(T('as_kbq')));return}
+ if(p&&(RX.sim.test(t)||!inStock(p))){showSim(p);return}
+ if(hasFilt(f)){doSearch(f);return}
+ if(p){list(p.code,[p]);if(!inStock(p))showSim(p);return}
+ if(RX.order.test(t)){doOrder();return}
+ bot(esc(T('as_help')))}
+$('asf').addEventListener('submit',function(e){e.preventDefault();var i=$('asi');handle(i.value);i.value=''});
+function chip(k){var f={g:'',ty:[],co:[],codes:[]};
+ if(k==='as_c1'){handle(T('as_c1').replace(/^\S+\s/,''));return}
+ user(T(k));
+ if(k==='as_c2')bot(esc(T('as_szq')));else if(k==='as_c3')doOrder();else if(k==='as_c4'){bot(esc(T('as_ph_q'))+'<br><button type="button" class="asbt p" data-as-pick="1">'+esc(T('as_ph_pick'))+'</button>')}
+ else if(k==='as_c5')doTrack(f);else if(k==='as_c6')doNotify();else if(k==='as_c7')bot(esc(T('as_kbq')))}
+function goTo(p){close();var q=$('q');['age','gen','typ'].forEach(function(id){var e=$(id);if(e)e.value=''});if(typeof COLF!=='undefined')COLF='';if(typeof CF!=='undefined')CF='';q.value=p.code;render();
+ setTimeout(function(){var c=document.querySelector('.card[data-pid="'+p.id+'"]')||$('list');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60)}
+function showAll(){var f=LASTF;close();if(!f)return;$('q').value='';var a=$('age');if(a){a.value=f.a1!=null&&[].some.call(a.options,function(o){return o.value==String(f.a1)})?String(f.a1):''}
+ var g=$('gen');if(g)g.value=f.g||'';var y=$('typ');if(y)y.value=f.ty.length===1&&[].some.call(y.options,function(o){return o.value===f.ty[0]})?f.ty[0]:'';render();var k=$('katalog')||$('list');if(k)k.scrollIntoView({behavior:'smooth',block:'start'})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-as-chip],[data-as-sim],[data-as-kb],[data-as-go],[data-as-all],[data-as-cart],[data-as-ship],[data-as-trk],[data-as-wa],[data-as-pick]');if(!b)return;
+ var v;
+ if(v=b.getAttribute('data-as-chip')){chip(v);return}
+ if(v=b.getAttribute('data-as-sim')){var p=byId(v);if(p){open();user(T('as_sim')+' · '+p.code);showSim(p)}return}
+ if(v=b.getAttribute('data-as-kb')){p=byId(v);if(p){open();user(T('as_kb')+' · '+p.code);showKb(p)}return}
+ if(v=b.getAttribute('data-as-go')){p=byId(v);if(p)goTo(p);return}
+ if(b.hasAttribute('data-as-all')){showAll();return}
+ if(b.hasAttribute('data-as-cart')){close();$('sheet').classList.add('on');var on=$('on');if(on&&!on.value)setTimeout(function(){on.focus()},200);return}
+ if(b.hasAttribute('data-as-ship')){var c=($('oc')&&$('oc').value)||'';window.open(waUrl('Merhaba, kargo ücretini öğrenmek istiyorum.'+(c?'\nÜlke: '+c:'')+(function(){var s=cartStat();return s.n?'\nSepet: '+s.n+' seri / '+s.pcs+' adet':''})()),'_blank');return}
+ if(b.hasAttribute('data-as-trk')){v=b.getAttribute('data-as-trk');window.open(waUrl(v?'Merhaba, '+v+' numaralı siparişimin durumunu öğrenmek istiyorum.':'Merhaba, siparişimin durumunu öğrenmek istiyorum.'),'_blank');return}
+ if(b.hasAttribute('data-as-wa')){window.open(waUrl('Merhaba, bilgi almak istiyorum.'+(LASTF?'\n'+critTxt(LASTF):'')),'_blank');return}
+ if(b.hasAttribute('data-as-pick')){$('asfile').click();return}});
+
+/* ---------- kartlara düğmeler ---------- */
+if(typeof card==='function'){var _cd=card;card=function(p){var h=_cd(p);var r='<div class="asr">'+(!inStock(p)?'<button type="button" data-as-sim="'+p.id+'">'+esc(T('as_sim'))+'</button>':'')+'<button type="button" data-as-kb="'+p.id+'">'+esc(T('as_kb'))+'</button>'+(inStock(p)?'<button type="button" data-as-sim="'+p.id+'">'+esc(T('as_sim'))+'</button>':'')+'</div>';
+ return h.replace(/<\/article>\s*$/,r+'</article>')};try{render()}catch(e){}}
+})();
+</script>
+<!-- ASISTAN:BITIR -->
 </body>
 </html>
