@@ -714,7 +714,7 @@ document.addEventListener('click',function(e){var t=e.target,k;if(!t.getAttribut
  if(k=t.getAttribute('data-add')){var pp=byId(k);if(pp&&pp.stock==='out')return;if(pp&&(pp.imgs||[]).length>1){photoPick(pp);return}cart[k]=(cart[k]||0)+1;upd();toast(T('added'))}
  else if(k=t.getAttribute('data-p')){cart[k]++;upd()}
  else if(k=t.getAttribute('data-m')){cart[k]--;if(cart[k]<=0)delete cart[k];upd()}
- else if(k=t.getAttribute('data-wa')){shareWA(byId(k))}});
+ else if(k=t.getAttribute('data-wa')){var cn=0;Object.keys(cart).forEach(function(q){if(cart[q]>0)cn++});if(cn){$('send').click();return}shareWA(byId(k))}});
 $('open').onclick=function(){$('sheet').classList.add('on')};
 $('close').onclick=function(){$('sheet').classList.remove('on')};
 $('share').onclick=function(){var u=location.href;
