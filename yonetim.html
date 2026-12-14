@@ -439,6 +439,11 @@ abh:{tr:'Papağan Kids Wear · Hakkımızda',en:'Papağan Kids Wear · About us'
 abm:{tr:'Made in Turkey · İmalat toptan satış',en:'Made in Turkey · Wholesale manufacturer',ru:'Сделано в Турции · Оптовое производство',ar:'صنع في تركيا · تصنيع وبيع بالجملة',fr:'Made in Turkey · Fabricant grossiste'},
 curl:{tr:'Para birimi',en:'Currency',ru:'Валюта',ar:'العملة',fr:'Devise'},
 curn:{tr:'Sadece $ ve ₺',en:'$ and ₺ only',ru:'Только $ и ₺',ar:'$ و ₺ فقط',fr:'$ et ₺ seulement'},
+sdt:{tr:'Siparişiniz hazır',en:'Your order is ready',ru:'Ваш заказ готов',ar:'طلبك جاهز',fr:'Votre commande est prête'},
+sdn:{tr:'Sipariş No: {0}',en:'Order No: {0}',ru:'Заказ №: {0}',ar:'رقم الطلب: {0}',fr:'Commande n° : {0}'},
+sd1:{tr:'1) Sipariş mesajını WhatsApp\'ta gönderin',en:'1) Send the order message on WhatsApp',ru:'1) Отправьте сообщение с заказом в WhatsApp',ar:'1) أرسل رسالة الطلب عبر واتساب',fr:'1) Envoyez le message de commande sur WhatsApp'},
+sd2:{tr:'2) Model fotoğraflarını gönderin',en:'2) Send the model photos',ru:'2) Отправьте фото моделей',ar:'2) أرسل صور الموديلات',fr:'2) Envoyez les photos des modèles'},
+sdh:{tr:'WhatsApp\'ta bu numarayı seçin: {0}',en:'In WhatsApp, choose this number: {0}',ru:'В WhatsApp выберите этот номер: {0}',ar:'في واتساب اختر هذا الرقم: {0}',fr:'Dans WhatsApp, choisissez ce numéro : {0}'},
 hsearch:{tr:'🔍 Model kodunu yazın (örn. B0113)',en:'🔍 Type a model code (e.g. B0113)',ru:'🔍 Введите код модели (напр. B0113)',ar:'🔍 اكتب كود الموديل (مثال B0113)',fr:'🔍 Saisissez le code du modèle (ex. B0113)'},
 lk:{tr:'Beğen',en:'Like',ru:'Нравится',ar:'إعجاب',fr:'J\'aime'},
 cm:{tr:'Yorum',en:'Comments',ru:'Отзывы',ar:'تعليق',fr:'Avis'},
@@ -668,7 +673,8 @@ function shareWA(p){
  }else window.open(waUrl(t),'_blank')}
 /* sepet */
 var SEND={t:'',im:[]},FR={};
-function prefetch(us){us.forEach(function(u,k){if(u in FR)return;FR[u]=null;fetch(u).then(function(r){return r.blob()}).then(function(b){var x=((b.type||'image/jpeg').split('/')[1]||'jpeg').replace('jpeg','jpg');FR[u]=new File([b],'model-'+Object.keys(FR).length+'.'+x,{type:b.type||'image/jpeg'})}).catch(function(){delete FR[u]})})}
+var FRC=0;
+function prefetch(us){us.forEach(function(u,k){if(u in FR)return;FR[u]=null;fetch(u).then(function(r){return r.blob()}).then(function(b){var x=((b.type||'image/jpeg').split('/')[1]||'jpeg').replace('jpeg','jpg');FR[u]=new File([b],'model-'+(++FRC)+'.'+x,{type:b.type||'image/jpeg'})}).catch(function(){delete FR[u]})})}
 /* indirim kademeleri: min = sepetteki toplam paket sayisi, pct = tum sepete indirim yuzdesi. Yeni kademe eklemek icin satir ekleyin. */
 var TIERS=[{min:2,pct:20}];
 function discPct(n){var r=0;TIERS.forEach(function(t){if(n>=t.min&&t.pct>r)r=t.pct});return r}
@@ -1309,8 +1315,13 @@ $('send').onclick=function(e){e.preventDefault();if(SENDING||!Object.keys(cart).
   try{localStorage.setItem('pkw_last',JSON.stringify({cart:cart,no:no,t:Date.now()}))}catch(x){}
   var fs=SEND.im.map(function(u){return FR[u]}).filter(Boolean);
   SENDING=0;bt.style.opacity='';
-  if(fs.length&&navigator.canShare&&navigator.canShare({files:fs})){navigator.share({files:fs,text:t}).catch(function(x){if(x&&x.name==='AbortError')return;location.href=url});return}
-  location.href=url})};
+  if(!fs.length||!(navigator.canShare&&navigator.canShare({files:fs}))){location.href=url;return}
+  var wn=waTo();
+  fsheet(T('sdt'),(no?'<p style="font-weight:800;font-size:1.1rem;margin:0 0 10px">'+esc(T('sdn',[no]))+'</p>':'')+
+   '<a class="btn wa" id="sd1" target="_blank" rel="noopener" href="'+esc(url)+'" style="display:block;text-align:center;margin-bottom:10px;text-decoration:none">'+esc(T('sd1'))+'</a>'+
+   '<button type="button" class="btn pri" id="sd2" style="width:100%">'+esc(T('sd2'))+' ('+fs.length+')</button>'+
+   '<p class="meta" dir="ltr" style="margin-top:8px">'+esc(T('sdh',['+'+wn]))+'</p>');
+  $('sd2').onclick=function(){try{navigator.share({files:fs,text:no?T('sdn',[no]).replace(/&amp;/g,'&'):''}).catch(function(){})}catch(x){}}})};
 
 
 function admCfg(){admPanel('⚙️ Ayarlar','<p class="meta">Yükleniyor…</p>');
