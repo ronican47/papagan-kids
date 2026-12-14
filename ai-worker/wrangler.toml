@@ -1,0 +1,15 @@
+# Papağan Asistan yapay zekâ sunucusu — kurulum: README.md
+name = "papagan-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Katalog nereden okunacak (mevcut ürün sunucusu)
+PRODUCTS_URL = "https://weathered-sunset-dfc2.papagankids-store.workers.dev/api/products"
+# Sohbeti kullanabilecek site adresleri (virgülle). Kendi alan adınız varsa ekleyin.
+ALLOWED_ORIGINS = "https://bitter-scene-d2aa.papagankids-store.workers.dev"
+# Kullanılan Claude modeli
+MODEL = "claude-opus-5-5"
+# Bir ziyaretçinin 10 dakikada gönderebileceği en fazla mesaj
+RATE_PER_10MIN = "30"

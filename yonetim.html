@@ -1291,6 +1291,8 @@ body.hasbar #asnew{bottom:188px}
 [dir=rtl] #asfab,[dir=rtl] #asnew{right:auto;left:12px}
 #asw{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:29;display:none;align-items:flex-end;justify-content:center}
 #asw.on{display:flex}
+.asdot{display:inline-block;letter-spacing:2px;animation:asd 1s infinite}
+@keyframes asd{50%{opacity:.3}}
 #asw .asp0{background:var(--bg);width:100%;max-width:640px;height:88%;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}
 #asw .ash{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
 #asw .ash b{font-size:1.05rem}
@@ -1413,7 +1415,8 @@ as_ph_res:['Fotoğrafınıza en çok benzeyen modeller ({0}):','Closest to your 
 as_ph_err:['Fotoğraf okunamadı, başka bir fotoğraf deneyin.','Couldn\'t read the photo, please try another one.','Не удалось прочитать фото, попробуйте другое.','تعذرت قراءة الصورة، جرّب صورة أخرى.','Photo illisible, essayez-en une autre.'],
 as_winter:['kışlık','winter','зимнее','شتوي','hiver'],
 as_summer:['yazlık','summer','летнее','صيفي','été'],
-as_upto:['en fazla {0} $','up to {0} $','до {0} $','حتى {0} $','jusqu\'à {0} $']
+as_upto:['en fazla {0} $','up to {0} $','до {0} $','حتى {0} $','jusqu\'à {0} $'],
+as_ph_ai:['Bu fotoğraftaki kıyafete benzeyen modelleri göster.','Show me models similar to the garment in this photo.','Покажите модели, похожие на одежду на этом фото.','أرني موديلات مشابهة للملابس في هذه الصورة.','Montrez-moi des modèles similaires au vêtement sur cette photo.']
 };
 var K;for(K in TX)TX[K]=D5(TX[K]);Object.assign(I18N,TX);
 
@@ -1619,7 +1622,9 @@ function inter(a,b){var s=0;for(var i=0;i<a.length;i++)s+=Math.min(a[i],b[i]);re
 var FC=ls('pkw_phf')||{};
 function featUrl(u){if(FC[u])return Promise.resolve(FC[u]);return loadCI(u).then(function(im){if(!im)return null;var f=feat(im);if(f)FC[u]=f;return f})}
 function photoSearch(file){var url=URL.createObjectURL(file);add('<img src="'+url+'" alt="">','u');
- var im=new Image();im.onload=function(){var qf=feat(im),qc=[];try{qc=photoColors(im)}catch(e){}
+ var im=new Image();im.onload=function(){if(AI_URL&&!AI_OFF){var b64=shrinkB64(im);if(b64){var ty=typing(),q=T('as_ph_ai');
+  aiAsk(q,b64).then(function(j){unType(ty);HIST.push({role:'user',text:q},{role:'assistant',text:j.reply||''});aiShow(j,q)}).catch(function(){unType(ty);localPhoto(im)});return}}localPhoto(im)};
+ function localPhoto(im){var qf=feat(im),qc=[];try{qc=photoColors(im)}catch(e){}
   if(!qf){bot(esc(T('as_ph_err')));return}
   var P=D.products.slice(),jobs=[],done=0,el=bot(esc(T('as_ph_busy',[0,P.length])));
   P.forEach(function(p){jobs.push(p)});var sc={},k=0;
@@ -1628,13 +1633,13 @@ function photoSearch(file){var url=URL.createObjectURL(file);add('<img src="'+ur
   function worker(){if(!jobs.length)return Promise.resolve();var p=jobs.shift();return score(p).catch(function(){}).then(function(){done++;if(done%4===0||done===P.length)el.textContent=T('as_ph_busy',[done,P.length]);return worker()})}
   Promise.all([worker(),worker(),worker(),worker(),worker()]).then(function(){try{var keys=Object.keys(FC);if(keys.length>800)keys.slice(0,keys.length-800).forEach(function(u){delete FC[u]});localStorage.setItem('pkw_phf',JSON.stringify(FC))}catch(e){}
    var L=P.filter(function(p){return sc[p.id]>.2}).sort(function(a,b){return (sc[b.id]+(inStock(b)?.05:0))-(sc[a.id]+(inStock(a)?.05:0))}).slice(0,6);el.parentNode.parentNode.removeChild(el.parentNode);
-   if(!L.length){bot(esc(T('as_none')));return}list(T('as_ph_res',[qc.map(colLabel).join(', ')||'—']),L)})};
+   if(!L.length){bot(esc(T('as_none')));return}list(T('as_ph_res',[qc.map(colLabel).join(', ')||'—']),L)})}
  im.onerror=function(){bot(esc(T('as_ph_err')))};im.src=url}
 $('asph').onclick=function(){$('asfile').click()};
 $('asfile').onchange=function(){var f=this.files&&this.files[0];this.value='';if(f){open();photoSearch(f)}};
 
 /* ---------- yönlendirme ---------- */
-function handle(raw){raw=String(raw||'').trim();if(!raw)return;user(raw);var f=parse(raw),t=f.t,p=f.codes[0];
+function local(raw){var f=parse(raw),t=f.t,p=f.codes[0];
  if(p&&f.q){var ok=addQty(p,f.q);doOrder(ok?esc(T('as_added',[p.code,f.q])):'');return}
  if(RX.track.test(t)&&(RX.order.test(t)||f.ono||/nerede|nerde|takip|track|отслед|تتبع|suivi/.test(t))){doTrack(f);return}
  if(RX.notify.test(t)){doNotify();return}
@@ -1646,6 +1651,37 @@ function handle(raw){raw=String(raw||'').trim();if(!raw)return;user(raw);var f=p
  if(p){list(p.code,[p]);if(!inStock(p))showSim(p);return}
  if(RX.order.test(t)){doOrder();return}
  bot(esc(T('as_help')))}
+/* ---------- yapay zekâ (ai-worker) ---------- */
+/* Sunucu adresi: ai-worker/README.md. Boş bırakılırsa ya da sunucu yanıt vermezse asistan kural tabanlı çalışır. */
+var AI_URL='https://papagan-ai.papagankids-store.workers.dev/chat',AI_OFF=false,HIST=[];
+function aiCtx(){var s=cartStat(),c=[];c.push('cart: '+s.n+' packs ('+s.pcs+' pcs), subtotal $'+n2(s.sum)+(s.pc?', discount '+s.pc+'%, total $'+n2(s.net):''));
+ if(TIERS&&TIERS.length)c.push('discount tiers: '+TIERS.map(function(t){return t.min+'+ packs '+t.pct+'%'}).join(', '));
+ var mn=minNeed();if(mn)c.push('minimum order: '+mn+' packs');if(CUST&&CUST.pct)c.push('this customer has a special '+CUST.pct+'% discount');
+ var P=ls('pkw_pref');if(P&&(P.g||P.a1!=null))c.push('customer interest: '+(P.g||'any gender')+(P.a1!=null?', ages '+P.a1+'-'+P.a2:''));return c.join('; ')}
+function aiAsk(text,image){if(!AI_URL||AI_OFF||!window.fetch)return Promise.reject(new Error('off'));
+ var msgs=HIST.slice(-11).concat([{role:'user',text:text}]),ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},40000);
+ return fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs,lang:LANG,ctx:aiCtx(),image:image||undefined}),signal:ctl?ctl.signal:undefined})
+ .then(function(r){clearTimeout(tm);if([403,404,503].indexOf(r.status)>-1)AI_OFF=true;return r.json().then(function(j){if(!r.ok||!j||j.error||typeof j.reply!=='string')throw new Error((j&&j.error)||('http '+r.status));return j})},
+  function(e){clearTimeout(tm);if(!(e&&e.name==='AbortError'))AI_OFF=true;throw e})}
+function byCode(c){return D.products.filter(function(p){return String(p.code)===String(c)})[0]}
+function aiShow(j,raw){var L=(j.codes||[]).map(byCode).filter(Boolean);
+ if(j.reply)bot(esc(j.reply));if(L.length)list('',L);
+ var a=j.action;
+ if(a==='add_to_cart'&&j.add&&j.add.length){j.add.forEach(function(x){var p=byCode(x.code);if(p)addQty(p,x.packs||1)});doOrder()}
+ else if(a==='show_cart')doOrder();
+ else if(a==='track_order')doTrack(parse(raw||''));
+ else if(a==='notify_setup')doNotify();
+ else if(a==='photo_search')bot('<button type="button" class="asbt p" data-as-pick="1">'+esc(T('as_ph_pick'))+'</button>')}
+function typing(){return bot('<span class="asdot">•••</span>').parentNode}
+function unType(el){if(el&&el.parentNode)el.parentNode.removeChild(el)}
+var BUSY=0;
+function handle(raw){raw=String(raw||'').trim();if(!raw||BUSY)return;user(raw);
+ if(!AI_URL||AI_OFF){local(raw);return}
+ BUSY=1;var ty=typing();
+ aiAsk(raw).then(function(j){unType(ty);HIST.push({role:'user',text:raw},{role:'assistant',text:j.reply||''});aiShow(j,raw)})
+ .catch(function(){unType(ty);local(raw)}).then(function(){BUSY=0})}
+function shrinkB64(im){try{var m=640,w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=Math.min(1,m/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+ c.getContext('2d').drawImage(im,0,0,c.width,c.height);var u=c.toDataURL('image/jpeg',.82);return {media_type:'image/jpeg',data:u.slice(u.indexOf(',')+1)}}catch(e){return null}}
 $('asf').addEventListener('submit',function(e){e.preventDefault();var i=$('asi');handle(i.value);i.value=''});
 function chip(k){var f={g:'',ty:[],co:[],codes:[]};
  if(k==='as_c1'){handle(T('as_c1').replace(/^\S+\s/,''));return}
