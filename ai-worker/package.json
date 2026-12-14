@@ -7,9 +7,6 @@
     "dev": "wrangler dev",
     "test": "node test/test.mjs"
   },
-  "dependencies": {
-    "@anthropic-ai/sdk": "^1.20.0"
-  },
   "devDependencies": {
     "wrangler": "^4.173.1"
   }
