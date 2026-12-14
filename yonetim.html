@@ -1316,12 +1316,17 @@ $('send').onclick=function(e){e.preventDefault();if(SENDING||!Object.keys(cart).
   var fs=SEND.im.map(function(u){return FR[u]}).filter(Boolean);
   SENDING=0;bt.style.opacity='';
   if(!fs.length||!(navigator.canShare&&navigator.canShare({files:fs}))){location.href=url;return}
+  var SL=[];Object.keys(cart).map(cparse).filter(Boolean).forEach(function(x){var p=x.p,c=cart[x.k];if(!(c>0))return;var ii=x.ci>=0&&p.imgs&&p.imgs[x.ci]?x.ci:0,u=p.imgs&&p.imgs[ii],f=u&&FR[u];if(!f)return;
+   SL.push({code:p.code,name:p.name,fn:x.ci>=0?x.ci+1:0,f:f,txt:p.code+' · '+p.name+(x.ci>=0?' (Foto '+(x.ci+1)+')':'')+'\n'+c+' paket ('+c*pk(p)+' adet) · '+n2(p.price*pk(p)*c)+' $'})});
+  if(!SL.length){location.href=url;return}
   var wn=waTo();
   fsheet(T('sdt'),(no?'<p style="font-weight:800;font-size:1.1rem;margin:0 0 10px">'+esc(T('sdn',[no]))+'</p>':'')+
    '<a class="btn wa" id="sd1" target="_blank" rel="noopener" href="'+esc(url)+'" style="display:block;text-align:center;margin-bottom:10px;text-decoration:none">'+esc(T('sd1'))+'</a>'+
-   '<button type="button" class="btn pri" id="sd2" style="width:100%">'+esc(T('sd2'))+' ('+fs.length+')</button>'+
+   '<p style="font-weight:700;margin:6px 0">'+esc(T('sd2'))+'</p>'+
+   SL.map(function(l,i){return '<button type="button" class="btn pri sdm" data-sd="'+i+'" style="width:100%;margin-bottom:6px;text-align:start">📷 '+esc(l.code)+' · '+esc(l.name)+(l.fn>0?' ('+esc(T('photo'))+' '+l.fn+')':'')+'</button>'}).join('')+
    '<p class="meta" dir="ltr" style="margin-top:8px">'+esc(T('sdh',['+'+wn]))+'</p>');
-  $('sd2').onclick=function(){try{navigator.share({files:fs,text:no?T('sdn',[no]).replace(/&amp;/g,'&'):''}).catch(function(){})}catch(x){}}})};
+  $('fb').onclick=function(e){var b=e.target.closest&&e.target.closest('[data-sd]');if(!b)return;var l=SL[+b.getAttribute('data-sd')];if(!l)return;
+   try{navigator.share({files:[l.f],text:(no?'Sipariş No: '+no+'\n':'')+l.txt}).then(function(){b.style.opacity='.5';b.textContent='✓ '+b.textContent.replace(/^📷\s*/,'')}).catch(function(){})}catch(x){}}})};
 
 
 function admCfg(){admPanel('⚙️ Ayarlar','<p class="meta">Yükleniyor…</p>');
