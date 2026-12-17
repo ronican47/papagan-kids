@@ -157,7 +157,7 @@ footer{background:#e3132f;color:#fff;font-size:.9rem;padding:30px 18px 120px;mar
 .bk{position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 0;border-bottom:1px solid var(--line)}.ep .sel{width:auto;margin-right:6px}
 .ns{display:none;margin:4px 0 10px}.ns.on{display:block}.ns h3{margin:0 0 6px;font-size:1rem}.ns .row2{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;direction:ltr}.ns .row2::-webkit-scrollbar{display:none}
 .ns button{flex:0 0 92px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:0 0 6px;text-align:center;cursor:pointer;font-family:inherit;overflow:hidden}.ns img{width:100%;height:116px;object-fit:cover;display:block;background:#eee}.ns b{display:block;font-size:.74rem;margin-top:4px}.ns span{font-size:.7rem;color:var(--muted)}
-.sb.shl{flex:0 0 auto;padding:7px 11px}.card .soc{gap:6px}.card .sb{padding:7px 11px;min-width:0}@media(max-width:600px){.card .sb .lb{display:none}}
+.sb.shl{flex:0 0 auto;padding:7px 11px}.card .soc{gap:6px}.card .sb{padding:7px 11px;min-width:0}@media(max-width:600px){.card .sb .lb{display:none}.card .soc{gap:4px}.card .soc .sb,.card .soc .sb.shl{flex:1 1 0;justify-content:center;padding:6px 2px;gap:3px;font-size:.8rem;overflow:hidden}}
 .wafab{position:fixed;right:12px;bottom:14px;z-index:24;background:#25a244;color:#fff;border-radius:99px;padding:11px 16px;font-weight:800;font-size:.9rem;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.28)}body.hasbar .wafab{bottom:84px}
 .cpk{display:grid;gap:8px}.cpk .btn{display:flex;align-items:center;gap:10px;justify-content:center;padding:12px}.cpk i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.3);display:inline-block}
 .sizes i{white-space:normal;overflow-wrap:anywhere;max-width:100%}
@@ -1198,7 +1198,7 @@ function orderLines(){var L=[];Object.keys(cart).map(cparse).filter(Boolean).for
 function registerOrder(){var L=orderLines(),n=0,sum=0;L.forEach(function(x){n+=x.k;sum+=x.l});var pc=Math.max(discPct(n),CUST?CUST.pct:0);
  var body={n:($('on').value||'').trim(),c:(($('oc').getAttribute('data-iso')&&$('oc').value)?cname($('oc').getAttribute('data-iso'),'tr'):($('oc').value||'')).trim(),ph:($('ot')?$('ot').value:'').trim(),cust:CUST?CUST.name:'',lines:L,sum:Math.round(sum*100)/100,pc:pc,total:Math.round(sum*(100-pc))/100,hp:''};
  var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},4000);
- return api('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined}).then(function(j){clearTimeout(tm);return j&&j.no?j.no:''}).catch(function(){clearTimeout(tm);return ''})}
+ return api('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined}).then(function(j){clearTimeout(tm);if(j&&j.no)try{var bb=JSON.stringify({no:j.no,n:body.n,c:body.c,ph:body.ph,lines:L});if(!(navigator.sendBeacon&&navigator.sendBeacon('/bildir',bb)))fetch('/bildir',{method:'POST',body:bb,keepalive:true}).catch(function(){})}catch(x){}return j&&j.no?j.no:''}).catch(function(){clearTimeout(tm);return ''})}
 var SENDING=0;
 $('send').onclick=function(e){e.preventDefault();if(SENDING||!Object.keys(cart).length)return;SENDING=1;var bt=$('send'),old=bt.textContent;bt.style.opacity='.6';
  registerOrder().then(function(no){
