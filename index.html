@@ -43,6 +43,7 @@ nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0
 .rc b{display:block;font-size:1rem}.rc span{color:var(--muted);font-size:.72rem}
 @media(min-width:1180px){.rates{position:fixed;right:18px;top:90px;width:170px;flex-direction:column;overflow:visible}}
 .hero{border-radius:20px;padding:26px 22px;background:linear-gradient(135deg,var(--ph1),var(--ph2));margin-bottom:18px}
+.afis{display:block;width:100%;height:auto;border-radius:20px;margin-bottom:12px}
 .hero small{letter-spacing:.14em;font-weight:700;color:var(--accent);font-size:.72rem}
 .hero h1{margin:6px 0 8px;font-size:1.8rem;line-height:1.15}
 .hero p{margin:0 0 16px;color:var(--muted)}
@@ -171,8 +172,8 @@ footer{background:#e3132f;color:#fff;font-size:.9rem;padding:30px 18px 120px;mar
 <div class="wrap">
 <nav><div class="logo"><img class="lg" alt="Papağan Kids Wear logo"><span>Papağan Kids Wear<small data-i="sub">İMALAT · TOPTAN</small></span></div><span style="display:flex;gap:6px;align-items:center"><button class="btn tg" id="homeb" aria-label="Ana sayfa" title="Ana sayfa" style="padding:8px 11px;font-size:1rem">🏠<span class="hl" data-i="homeb"></span></button><select id="langsel" aria-label="Language"></select><button class="btn tg" id="share" data-i="share">Paylaş</button></span></nav>
 <div class="rates" id="rates"></div>
-<section class="hero">
-<div style="display:flex;align-items:flex-start;gap:10px"><div class="lgw" style="flex:none"><img class="lg2" alt="Papağan Kids Wear logo"><span class="tw" aria-hidden="true">✦</span></div></div><small data-i="only">YALNIZCA TOPTAN SATIŞ</small>
+<img class="afis" src="img/afis.webp?v=1" width="1566" height="676" fetchpriority="high" alt="Papağan Kids Wear: toptan satış, Made in Turkey">
+<section class="hero"><small data-i="only">YALNIZCA TOPTAN SATIŞ</small>
 <h1 data-i="h1">İMALAT TOPTAN SATIŞ MAĞAZASI</h1><div class="mit"><b data-i="mit">Made in Turkey</b><svg width="26" height="17" viewBox="0 0 30 20" aria-hidden="true" style="border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15)"><rect width="30" height="20" fill="#E30A17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.4" cy="10" r="4" fill="#E30A17"/><path fill="#fff" d="M16.5 10l4.3-1.4-2.7 3.7v-4.6l2.7 3.7z"/></svg></div><div class="trt" id="trt"></div>
 <div class="promo" id="promoBox"><b id="promoT">🎁 %20 İNDİRİM</b><span id="promo">İkinci paketi sepete ekle, %20 indirimi kazan</span></div><p id="cb" style="display:none;margin:0 0 14px;font-weight:700;color:var(--wa)"></p><div class="hs"><input id="hq" type="search" inputmode="search" autocomplete="off" placeholder="🔍 Model kodunu yazın (örn. B0113)" data-ip="hsearch" aria-label="Search"></div><div class="row"><a class="btn pri" href="#katalog" data-i="view">Modelleri gör</a><button class="btn tg" id="fol" data-i="follow">⭐ Sayfayı takip et</button><button class="btn tg" id="nfy" data-i="nfy">🔔 Yeni modelden haber ver</button><button class="btn tg inst" data-i="inst">📲 Uygulamayı İndir</button></div><p class="meta" id="vis" style="margin:12px 0 0;font-size:.9rem;font-weight:700"></p>
 </section>
@@ -514,7 +515,7 @@ var $=function(i){return document.getElementById(i)};
 (function(){var ls=$('langsel');Object.keys(LANGS).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=LANGS[k];ls.appendChild(o)});ls.onchange=function(){setLang(this.value)}})();
 applyLang();
 Array.prototype.forEach.call(document.querySelectorAll('.lg'),function(i){i.src=LOGO1});
-document.querySelector('.lg2').src=LOGO2;
+(function(){var l=document.querySelector('.lg2');if(l)l.src=LOGO2})();
 (function(){var l=document.querySelector('.lg2');if(l)l.addEventListener('click',function(){l.classList.remove('pk-spin');void l.offsetWidth;l.classList.add('pk-spin');setTimeout(function(){l.classList.remove('pk-spin')},750)})})();
 
 
