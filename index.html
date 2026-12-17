@@ -741,7 +741,11 @@ $('close').onclick=function(){$('sheet').classList.remove('on')};
 $('fsep').onclick=function(){if($('bar').style.display==='block')$('open').click();else fsheet(T('fsp'),'<p class="meta">'+esc(T('empty'))+'</p>')};
 $('fbeg').onclick=function(){openFav()};
 $('fhab').onclick=function(){$('nfy').click()};
-$('ftak').onclick=function(){var r=$('rbt');if(!r)return;r.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));var b=document.querySelector('#cbq button[data-k="cbc4"]');if(b)b.click()};
+$('ftak').onclick=function(){var o=null;try{o=JSON.parse(localStorage.getItem('pkw_last')||'null')}catch(e){}
+ fsheet(T('ftk'),'<div class="f" style="grid-template-columns:1fr;gap:8px"><input id="tkn" dir="ltr" maxlength="12" autocapitalize="characters" placeholder="'+esc(T('ordno'))+' (PK-0008)" value="'+esc(o&&o.no||'')+'"><input id="tka" dir="auto" maxlength="60" placeholder="'+esc(T('oname'))+'" value="'+esc(($('on')&&$('on').value)||'')+'"></div><button class="btn pri" type="button" id="tkb" style="width:100%;margin-top:10px">'+esc(T('ftk'))+'</button><p id="tkm" role="status" style="margin:12px 0 0;font-weight:700"></p>');
+ $('tkb').onclick=function(){var m=$('tkm'),d=$('tkn').value.replace(/\D/g,''),n=$('tka').value.trim(),b=this;if(!d||!n){m.textContent=T('cbtrackask');return}
+  var no='PK-'+('0000'+d).slice(-Math.max(4,d.length));b.disabled=true;m.textContent='…';
+  api('/api/track?no='+encodeURIComponent(no)+'&n='+encodeURIComponent(n)).then(function(j){m.textContent=T('cbtrack',[no,T('st_'+(j.st||'new')),n2(j.total)])}).catch(function(e){m.textContent=e&&e.status===404?T('cbtrackno'):T('cbtrackerr')}).then(function(){b.disabled=false})}};
 $('share').onclick=function(){var u=location.href;
  if(navigator.share){navigator.share({title:T('sharet'),url:u}).catch(function(){})}
  else{try{navigator.clipboard.writeText(u).then(function(){toast(T('copied'))})}catch(x){toast(u)}}};
@@ -1283,7 +1287,8 @@ function countryPick(){var dm=dialMap(),isos=Object.keys(dm);
  oc.addEventListener('click',countryPick);oc.addEventListener('focus',function(){if(!oc.value)countryPick()})})();
 
 /* ===== v11: Papağan asistan (robot) ===== */
-(function(){
+(function(){return; /* 17 Ara 2026: robot isteğiyle kapatıldı; geri açmak için bu return silinir */
+
 if(/yonetim/.test(location.pathname))return;
 var LASTP=null,HC={},ORD_DONE=0;
 function dig(s){return String(s).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776})}
