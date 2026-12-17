@@ -44,7 +44,7 @@ nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0
 @media(min-width:1180px){.rates{position:fixed;right:18px;top:90px;width:170px;flex-direction:column;overflow:visible}}
 .hero{border-radius:20px;padding:26px 22px;background:linear-gradient(135deg,var(--ph1),var(--ph2));margin-bottom:18px}
 .afis{display:block;width:100%;height:auto;border-radius:20px;margin-bottom:12px}
-.afk{position:relative;margin-bottom:12px}.afk .afis{margin:0}.afk .btn{position:absolute;top:88.5%;transform:translateX(-50%);width:23%;padding:9px 4px;font-size:.88rem;line-height:1.15;text-align:center;white-space:nowrap;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.25)}.afk #fol{left:19.5%}.afk .inst{left:81.1%}@media(max-width:700px){.afk{margin-bottom:26px}.afk .btn{width:37%;padding:0 4px;min-height:34px;font-size:.72rem}}.gz{display:none!important}.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.hero{padding:16px 18px}.hero .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hero .row .btn{text-align:center;padding:10px 6px;font-size:.88rem}
+.afd{position:relative;margin-bottom:12px}.afk{position:relative}.afk .afis{margin:0}.afk .btn{position:absolute;top:88.5%;transform:translateX(-50%);width:23%;padding:9px 4px;font-size:.88rem;line-height:1.15;text-align:center;white-space:nowrap;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.25)}.afk #fol{left:19.5%}.afk .inst{left:81.1%}.afd .promo{position:absolute;left:0;right:0;top:87.6%;width:37%;margin:0 auto;padding:5px 6px;white-space:nowrap}.afd .promo b{font-size:1rem}.afd .promo span{font-size:.72rem}html:is([lang^=fr],[lang^=ru]) .afd .promo span{font-size:.58rem}@media(max-width:860px){html .afd .promo span{font-size:.72rem!important}.afd .promo{position:static;width:auto;max-width:330px;margin:26px auto 0;white-space:normal}.afk .btn{width:37%;padding:0 4px;min-height:34px;font-size:.72rem}}.gz{display:none!important}.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.hero{padding:16px 18px}.hero .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hero .row .btn{text-align:center;padding:10px 6px;font-size:.88rem}
 .hero small{letter-spacing:.14em;font-weight:700;color:var(--accent);font-size:.72rem}
 .hero h1{margin:6px 0 8px;font-size:1.8rem;line-height:1.15}
 .hero p{margin:0 0 16px;color:var(--muted)}
@@ -173,10 +173,10 @@ footer{background:#e3132f;color:#fff;font-size:.9rem;padding:30px 18px 120px;mar
 <div class="wrap">
 <nav><div class="logo"><img class="lg" alt="Papağan Kids Wear logo"><span>Papağan Kids Wear<small data-i="sub">İMALAT · TOPTAN</small></span></div><span style="display:flex;gap:6px;align-items:center"><button class="btn tg" id="homeb" aria-label="Ana sayfa" title="Ana sayfa" style="padding:8px 11px;font-size:1rem">🏠<span class="hl" data-i="homeb"></span></button><select id="langsel" aria-label="Language"></select><button class="btn tg" id="share" data-i="share">Paylaş</button></span></nav>
 <div class="rates" id="rates"></div>
-<div class="afk"><img class="afis" src="img/afis.webp?v=1" width="1566" height="676" fetchpriority="high" alt="Papağan Kids Wear: toptan satış, Made in Turkey"><button class="btn tg" id="fol" data-i="follow">⭐ Sayfayı takip et</button><button class="btn tg inst" data-i="inst">📲 Uygulamayı İndir</button></div>
+<div class="afd"><div class="afk"><img class="afis" src="img/afis.webp?v=1" width="1566" height="676" fetchpriority="high" alt="Papağan Kids Wear: toptan satış, Made in Turkey"><button class="btn tg" id="fol" data-i="follow">⭐ Sayfayı takip et</button><button class="btn tg inst" data-i="inst">📲 Uygulamayı İndir</button></div><div class="promo" id="promoBox"><b id="promoT">🎁 %20 İNDİRİM</b><span id="promo">İkinci paketi sepete ekle, %20 indirimi kazan</span></div></div>
 <section class="hero"><small class="gz" data-i="only">YALNIZCA TOPTAN SATIŞ</small>
 <h1 class="sr" data-i="h1">İMALAT TOPTAN SATIŞ MAĞAZASI</h1><div class="mit gz"><b data-i="mit">Made in Turkey</b><svg width="26" height="17" viewBox="0 0 30 20" aria-hidden="true" style="border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15)"><rect width="30" height="20" fill="#E30A17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.4" cy="10" r="4" fill="#E30A17"/><path fill="#fff" d="M16.5 10l4.3-1.4-2.7 3.7v-4.6l2.7 3.7z"/></svg></div><div class="trt gz" id="trt"></div>
-<div class="promo" id="promoBox"><b id="promoT">🎁 %20 İNDİRİM</b><span id="promo">İkinci paketi sepete ekle, %20 indirimi kazan</span></div><p id="cb" style="display:none;margin:0 0 14px;font-weight:700;color:var(--wa)"></p><div class="hs"><input id="hq" type="search" inputmode="search" autocomplete="off" placeholder="🔍 Model kodunu yazın (örn. B0113)" data-ip="hsearch" aria-label="Search"></div><div class="row gz"><a class="btn pri gz" href="#katalog" data-i="view">Modelleri gör</a><button class="btn tg gz" id="nfy" data-i="nfy">🔔 Yeni modelden haber ver</button></div><p class="meta" id="vis" style="margin:12px 0 0;font-size:.9rem;font-weight:700"></p>
+<p id="cb" style="display:none;margin:0 0 14px;font-weight:700;color:var(--wa)"></p><div class="hs"><input id="hq" type="search" inputmode="search" autocomplete="off" placeholder="🔍 Model kodunu yazın (örn. B0113)" data-ip="hsearch" aria-label="Search"></div><div class="row gz"><a class="btn pri gz" href="#katalog" data-i="view">Modelleri gör</a><button class="btn tg gz" id="nfy" data-i="nfy">🔔 Yeni modelden haber ver</button></div><p class="meta" id="vis" style="margin:12px 0 0;font-size:.9rem;font-weight:700"></p>
 </section>
 <div class="colls" id="colls"></div><div id="repw"></div><div class="ns" id="newstrip"></div><h2 id="katalog" data-i="models">Modeller</h2>
 <div class="filters">
@@ -639,8 +639,8 @@ function minHtml(n){var mn=minNeed(),s=document.getElementById('send');if(s)s.cl
  return n>0&&n<mn?'<small style="display:block;font-weight:800;color:#c92a2a;margin-top:4px">'+T('minm',[mn,mn-n])+'</small>':''}
 function collOf(p,k){return k==='new'?isNewP(p):p.coll===k}
 function collBadge(p){return p.coll==='best'?'<span class="cb">'+T('bb')+'</span>':(p.coll==='sale'?'<span class="cb">'+T('bs')+'</span>':(p.coll==='season'?'<span class="cb" style="background:#9c36b5">'+T('bz')+'</span>':''))}
-function renderColls(){var el=document.getElementById('colls');if(!el)return;var L=[['','cf0'],['new','cfn'],['best','cfb'],['sale','cfs'],['season','cfz']].filter(function(x){return !x[0]||D.products.some(function(p){return collOf(p,x[0])})});
- if(L.length<2){el.innerHTML='';CF='';return}
+function renderColls(){var el=document.getElementById('colls');if(!el)return;var L=[['new','cfn'],['best','cfb'],['sale','cfs'],['season','cfz']].filter(function(x){return D.products.some(function(p){return collOf(p,x[0])})});
+ if(!L.length){el.innerHTML='';CF='';return}
  if(CF&&!L.some(function(x){return x[0]===CF}))CF='';
  el.innerHTML=L.map(function(x){return '<button type="button" data-cf="'+x[0]+'"'+(CF===x[0]?' class="on"':'')+'>'+esc(T(x[1]))+'</button>'}).join('')}
 
@@ -1170,7 +1170,7 @@ playVids();
 
 
 /* ===== v5: yeni gelenler şeridi, tek model linki, sepet hatırlama ===== */
-function renderNew(){var el=$('newstrip');if(!el)return;var L=D.products.filter(function(p){return isNewP(p)&&p.stock!=='out'&&p.imgs&&p.imgs[0]}).slice(0,12);
+function renderNew(){var el=$('newstrip');if(!el)return;el.className='ns';el.innerHTML='';return;/* resimli şerit kaldırıldı */var L=D.products.filter(function(p){return isNewP(p)&&p.stock!=='out'&&p.imgs&&p.imgs[0]}).slice(0,12);
  if(!L.length){el.className='ns';el.innerHTML='';return}
  el.className='ns on';el.innerHTML='<h3>'+esc(T('newst'))+'</h3><div class="row2">'+L.map(function(p){return '<button type="button" data-ns="'+esc(p.id)+'"><img src="'+esc(p.imgs[0])+'" alt="" loading="lazy"><b>'+esc(p.code)+'</b><span>'+pw(p.price)+'</span></button>'}).join('')+'</div>'}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ns]');if(!b)return;var p=byId(b.getAttribute('data-ns'));if(!p)return;
@@ -1260,7 +1260,7 @@ function capPhoto(u,code){return fetchImg(u).then(function(bl){return (window.cr
 
 
 /* ===== v8 geç blok ===== */
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cf]');if(!b)return;CF=b.getAttribute('data-cf');render()});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cf]');if(!b)return;var f=b.getAttribute('data-cf');CF=CF===f?'':f;render()});
 (function(){var s=$('send'),old=s.onclick;s.onclick=function(e){var n=0;Object.keys(cart).forEach(function(k){n+=cart[k]>0?cart[k]:0});var mn=minNeed();if(mn&&n<mn){e.preventDefault();toast(T('minm',[mn,mn-n]));return}return old.call(this,e)}})();
 if(API)api('/api/cfg').then(function(j){if(!j)return;CFG.min=+j.min||0;CFG.usd=+j.usd||0;CFG.wa=Array.isArray(j.wa)?j.wa:[];CFG.about=j.about||{};try{renderAbout()}catch(e){}
  if(Array.isArray(j.tiers)&&j.tiers.length){var t=j.tiers.filter(function(x){return x&&x.min>=1&&x.pct>=1}).map(function(x){return {min:+x.min,pct:+x.pct}}).sort(function(a,b){return a.min-b.min});if(t.length)TIERS=t}
