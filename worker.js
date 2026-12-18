@@ -3,12 +3,14 @@
 const API='https://weathered-sunset-dfc2.papagankids-store.workers.dev';
 /* Yeni sipariş bildirimi (Telegram). Cloudflare'de iki gizli ayar gerekir: TG_TOKEN ve TG_CHAT (birden çok kişi virgülle). */
 const tg=(env,m,b)=>fetch('https://api.telegram.org/bot'+env.TG_TOKEN+'/'+m,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
+/* Bildirim gidecek Telegram numaraları (gizli değil). Cloudflare'de TG_CHAT eklenirse o kullanılır. */
+const SOHBET=env=>env.TG_CHAT||'257480040';
 const kis=(v,n)=>String(v==null?'':v).replace(/[\u0000-\u001f]+/g,' ').trim().slice(0,n);
 async function birKez(k,sn){const c=caches.default,r=new Request('https://www.papagankids.com/__bir/'+encodeURIComponent(k));
  if(await c.match(r))return false;
  await c.put(r,new Response('1',{headers:{'Cache-Control':'public, max-age='+sn}}));return true}
 async function bildir(req,env){
- if(!env.TG_TOKEN||!env.TG_CHAT)return new Response('kapali',{status:503});
+ if(!env.TG_TOKEN)return new Response('kapali',{status:503});
  const ham=await req.text();if(ham.length>30000)return new Response('buyuk',{status:413});
  let b;try{b=JSON.parse(ham)}catch(e){return new Response('bozuk',{status:400})}
  const no=kis(b&&b.no,20),n=kis(b&&b.n,80);
@@ -21,7 +23,7 @@ async function bildir(req,env){
  const L=(Array.isArray(b.lines)?b.lines:[]).slice(0,40).map(x=>'• '+kis(x&&x.c,30)+': '+(+(x&&x.k)||0)+' paket ('+(+(x&&x.q)||0)+' adet)'+(x&&x.col?' '+kis(x.col,20):''));
  const tel=kis(b.ph,30).replace(/[^\d+]/g,'');
  const t='🛒 YENİ SİPARİŞ '+no+'\n\n👤 '+(n||'Ad yazılmamış')+(b.c?'\n🌍 '+kis(b.c,60):'')+(tel?'\n📞 '+tel:'')+'\n\n'+L.join('\n')+'\n\n💵 Toplam: '+(+s.total||0)+' $'+'\n\nMüşterinin WhatsApp mesajı gelmediyse siz yazın. Durum: yönetim → 📦 Siparişler';
- const R=await Promise.all(String(env.TG_CHAT).split(',').map(x=>x.trim()).filter(Boolean).map(c=>tg(env,'sendMessage',{chat_id:c,text:t.slice(0,4000)}).catch(()=>({ok:false}))));
+ const R=await Promise.all(String(SOHBET(env)).split(',').map(x=>x.trim()).filter(Boolean).map(c=>tg(env,'sendMessage',{chat_id:c,text:t.slice(0,4000)}).catch(()=>({ok:false}))));
  return new Response(R.some(x=>x.ok)?'tamam':'gitmedi',{status:R.some(x=>x.ok)?200:502})}
 /* Kurulum: bota /start yazan kişiye kendi numarasını bot üzerinden gönderir; sayfada numara göstermez. */
 async function kur(env){
@@ -89,9 +91,9 @@ async function odemeSonuc(req,env,u){
  const j=await iyzi(env,'/payment/iyzipos/checkoutform/auth/ecom/detail',{locale:'tr',conversationId:no,token:tok}).catch(()=>({}));
  const ok=j.status==='success'&&j.paymentStatus==='SUCCESS'&&String(j.basketId).toUpperCase()===no;
  const tut=ok?(+j.paidPrice).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+(j.currency==='TRY'?'TL':j.currency==='USD'?'$':j.currency||''):'';
- if(ok&&await birKez('odendi-'+no,31536000)&&env.TG_TOKEN&&env.TG_CHAT){
+ if(ok&&await birKez('odendi-'+no,31536000)&&env.TG_TOKEN){
   const t='💳 KARTLA ÖDENDİ: '+no+'\n\n💵 '+tut+((+j.installment||1)>1?' ('+j.installment+' taksit)':'')+'\n\niyzico işlem no: '+kis(j.paymentId,30)+'\nTutarı siparişle karşılaştırıp kargolayın.';
-  await Promise.all(String(env.TG_CHAT).split(',').map(x=>x.trim()).filter(Boolean).map(c=>tg(env,'sendMessage',{chat_id:c,text:t}).catch(()=>0)))}
+  await Promise.all(String(SOHBET(env)).split(',').map(x=>x.trim()).filter(Boolean).map(c=>tg(env,'sendMessage',{chat_id:c,text:t}).catch(()=>0)))}
  return sonucSayfa(l,ok,no,tut)}
 export default{async fetch(req,env){
  const u=new URL(req.url);
