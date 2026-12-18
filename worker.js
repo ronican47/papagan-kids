@@ -57,11 +57,15 @@ async function odemeBaslat(req,env,u){
  if(!await birKez('odeme-dene-'+(req.headers.get('CF-Connecting-IP')||'x'),5))return js({err:'yavas'},429);
  const r=await fetch(API+'/api/track?no='+encodeURIComponent(no)+'&n='+encodeURIComponent(n));
  if(!r.ok)return js({err:'siparis'},404);
- const s=await r.json(),t=Math.round((+s.total||0)*100)/100,fy=t.toFixed(2);
+ const s=await r.json(),t=Math.round((+s.total||0)*100)/100;
+ /* iyzico hesabında dolar POS'u açık değil: dolar tutarı sitenin güncel kuruyla TL'ye çevrilip TL olarak çekilir */
+ const kr=await fetch(API+'/api/rates').then(x=>x.json()).catch(()=>({})),kur=+kr.usdtry;
+ if(!(kur>10&&kur<500))return js({err:'kur'},503);
+ const fy=(Math.round(t*kur*100)/100).toFixed(2);
  if(!(t>0))return js({err:'tutar'},400);
  if(await caches.default.match(new Request('https://www.papagankids.com/__bir/'+encodeURIComponent('odendi-'+no))))return js({err:'odendi'},409);
  const ad=n.split(/\s+/),soy=ad.length>1?ad.pop():n,adr={contactName:n,city:c,country:c,address:c};
- const j=await iyzi(env,'/payment/iyzipos/checkoutform/initialize/auth/ecom',{locale:l==='tr'?'tr':'en',conversationId:no,price:fy,paidPrice:fy,currency:'USD',basketId:no,paymentGroup:'PRODUCT',
+ const j=await iyzi(env,'/payment/iyzipos/checkoutform/initialize/auth/ecom',{locale:l==='tr'?'tr':'en',conversationId:no,price:fy,paidPrice:fy,currency:'TRY',basketId:no,paymentGroup:'PRODUCT',
   callbackUrl:u.origin+'/odeme/sonuc?no='+encodeURIComponent(no)+'&l='+l,
   buyer:{id:no,name:ad.join(' ')||n,surname:soy,...(ph.length>7?{gsmNumber:ph[0]==='+'?ph:'+'+ph}:{}),email:em,identityNumber:'11111111111',registrationAddress:c,ip:req.headers.get('CF-Connecting-IP')||'85.34.78.112',city:c,country:c},
   shippingAddress:adr,billingAddress:adr,
@@ -84,23 +88,13 @@ async function odemeSonuc(req,env,u){
  if(!tok||!/^PK-?\d{3,8}$/.test(no)||!env.IYZICO_API_KEY)return sonucSayfa(l,false,no);
  const j=await iyzi(env,'/payment/iyzipos/checkoutform/auth/ecom/detail',{locale:'tr',conversationId:no,token:tok}).catch(()=>({}));
  const ok=j.status==='success'&&j.paymentStatus==='SUCCESS'&&String(j.basketId).toUpperCase()===no;
- const tut=ok?(+j.paidPrice)+' '+(j.currency==='USD'?'$':j.currency||''):'';
+ const tut=ok?(+j.paidPrice).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+(j.currency==='TRY'?'TL':j.currency==='USD'?'$':j.currency||''):'';
  if(ok&&await birKez('odendi-'+no,31536000)&&env.TG_TOKEN&&env.TG_CHAT){
   const t='💳 KARTLA ÖDENDİ: '+no+'\n\n💵 '+tut+((+j.installment||1)>1?' ('+j.installment+' taksit)':'')+'\n\niyzico işlem no: '+kis(j.paymentId,30)+'\nTutarı siparişle karşılaştırıp kargolayın.';
   await Promise.all(String(env.TG_CHAT).split(',').map(x=>x.trim()).filter(Boolean).map(c=>tg(env,'sendMessage',{chat_id:c,text:t}).catch(()=>0)))}
  return sonucSayfa(l,ok,no,tut)}
 export default{async fetch(req,env){
  const u=new URL(req.url);
- if(u.pathname==='/odeme/dene'&&env.IYZICO_API_KEY){/* GEÇİCİ: iyzico bağlantı denemesi, sonra silinecek */
-  const ip=req.headers.get('CF-Connecting-IP')||'',ad={contactName:'Deneme Kisi',city:'Istanbul',country:'Turkey',address:'Zeytinburnu'};
-  const temel={locale:'tr',conversationId:'d1',price:'1.00',paidPrice:'1.00',currency:'TRY',basketId:'B1',paymentGroup:'PRODUCT',callbackUrl:u.origin+'/odeme/sonuc',
-   buyer:{id:'BY1',name:'Deneme',surname:'Kisi',email:'papagan.kids@gmail.com',identityNumber:'11111111111',registrationAddress:'Zeytinburnu',ip:'85.34.78.112',city:'Istanbul',country:'Turkey'},shippingAddress:ad,billingAddress:ad,
-   basketItems:[{id:'BI1',name:'Deneme',category1:'Giyim',itemType:'PHYSICAL',price:'1.00'}]};
-  const o={bin:await iyzi(env,'/payment/bin/check',{locale:'tr',binNumber:'554960'}),
-   tl:await iyzi(env,'/payment/iyzipos/checkoutform/initialize/auth/ecom',temel),
-   usd:await iyzi(env,'/payment/iyzipos/checkoutform/initialize/auth/ecom',{...temel,currency:'USD'}),ipv:ip.includes(':')};
-  for(const k of['tl','usd'])if(o[k].token)o[k]={status:o[k].status,url:!!o[k].paymentPageUrl};
-  return js(o)}
  if(u.pathname==='/odeme/acik')return js({acik:!!(env.IYZICO_API_KEY&&env.IYZICO_SECRET_KEY)});
  if(u.pathname==='/odeme'&&req.method==='POST')return odemeBaslat(req,env,u).catch(()=>js({err:'hata'},500));
  if(u.pathname==='/odeme/sonuc')return odemeSonuc(req,env,u).catch(()=>sonucSayfa('en',false,''));
