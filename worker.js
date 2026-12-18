@@ -91,6 +91,16 @@ async function odemeSonuc(req,env,u){
  return sonucSayfa(l,ok,no,tut)}
 export default{async fetch(req,env){
  const u=new URL(req.url);
+ if(u.pathname==='/odeme/dene'&&env.IYZICO_API_KEY){/* GEÇİCİ: iyzico bağlantı denemesi, sonra silinecek */
+  const ip=req.headers.get('CF-Connecting-IP')||'',ad={contactName:'Deneme Kisi',city:'Istanbul',country:'Turkey',address:'Zeytinburnu'};
+  const temel={locale:'tr',conversationId:'d1',price:'1.00',paidPrice:'1.00',currency:'TRY',basketId:'B1',paymentGroup:'PRODUCT',callbackUrl:u.origin+'/odeme/sonuc',
+   buyer:{id:'BY1',name:'Deneme',surname:'Kisi',email:'papagan.kids@gmail.com',identityNumber:'11111111111',registrationAddress:'Zeytinburnu',ip:'85.34.78.112',city:'Istanbul',country:'Turkey'},shippingAddress:ad,billingAddress:ad,
+   basketItems:[{id:'BI1',name:'Deneme',category1:'Giyim',itemType:'PHYSICAL',price:'1.00'}]};
+  const o={bin:await iyzi(env,'/payment/bin/check',{locale:'tr',binNumber:'554960'}),
+   tl:await iyzi(env,'/payment/iyzipos/checkoutform/initialize/auth',temel),
+   usd:await iyzi(env,'/payment/iyzipos/checkoutform/initialize/auth',{...temel,currency:'USD'}),ipv:ip.includes(':')};
+  for(const k of['tl','usd'])if(o[k].token)o[k]={status:o[k].status,url:!!o[k].paymentPageUrl};
+  return js(o)}
  if(u.pathname==='/odeme/acik')return js({acik:!!(env.IYZICO_API_KEY&&env.IYZICO_SECRET_KEY)});
  if(u.pathname==='/odeme'&&req.method==='POST')return odemeBaslat(req,env,u).catch(()=>js({err:'hata'},500));
  if(u.pathname==='/odeme/sonuc')return odemeSonuc(req,env,u).catch(()=>sonucSayfa('en',false,''));
