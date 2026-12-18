@@ -9,3 +9,6 @@
   Cache-Control: no-cache
 /manifest.json
   Cache-Control: no-cache
+
+/ses/liste.json
+  Cache-Control: no-cache
