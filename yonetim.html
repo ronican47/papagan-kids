@@ -789,6 +789,7 @@ function fixImgs(list){list.forEach(function(p){p.imgs=(p.imgs||[]).map(aurl);p.
 function rawImg(u){return API&&u.indexOf(API+'/img/')===0?u.slice(API.length):u}
 var TOK=null,ME=null;try{TOK=localStorage.getItem('pkw_t');ME=localStorage.getItem('pkw_u')}catch(e){}
 function api(path,opt){opt=opt||{};opt.headers=opt.headers||{};if(TOK)opt.headers.Authorization='Bearer '+TOK;
+ if(!opt.method||opt.method==='GET')opt.cache='no-store';
  return fetch(API+path,opt).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok){var e=new Error(j.error||'Hata');e.status=r.status;throw e}return j})})}
 if(API){
  api('/api/products').then(function(j){window.PDONE=1;if(j.products&&j.products.length){if(!recentSave()){D.products=fixImgs(j.products);try{localStorage.setItem('pkw_pc',JSON.stringify(D.products))}catch(e){}}window.PLOADED=1;try{_sig=JSON.stringify(D.products)}catch(e){}all()}else{if(!D.products.length)D.products=_SAMPLE;all()}}).catch(function(){window.PDONE=1;if(!D.products.length)D.products=_SAMPLE;all()});
