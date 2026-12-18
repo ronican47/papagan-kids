@@ -380,6 +380,12 @@ nwa:{tr:'💬 WhatsApp ile bize gönder',en:'💬 Send to us on WhatsApp',ru:'�
 nwat:{tr:'Son adım: butona dokunun, mesaj numaranızla birlikte bize gelsin.',en:'Last step: tap the button so we get your number on WhatsApp.',ru:'Последний шаг: нажмите кнопку, чтобы мы получили ваш номер в WhatsApp.',ar:'الخطوة الأخيرة: اضغط الزر ليصلنا رقمك على واتساب.',fr:'Dernière étape : appuyez pour nous envoyer votre numéro sur WhatsApp.'},
 favb:{tr:'❤️ Beğendiklerim ({0})',en:'❤️ My favorites ({0})',ru:'❤️ Избранное ({0})',ar:'❤️ المفضلة ({0})',fr:'❤️ Mes favoris ({0})'},
 pdfb:{tr:'📄 Katalog PDF',en:'📄 PDF catalog',ru:'📄 PDF-каталог',ar:'📄 كتالوج PDF',fr:'📄 Catalogue PDF'},
+pdfw:{tr:'Katalog hazırlanıyor… {0}/{1}',en:'Preparing catalog… {0}/{1}',ru:'Подготовка каталога… {0}/{1}',ar:'جارٍ تحضير الكتالوج… {0}/{1}',fr:'Préparation du catalogue… {0}/{1}'},
+pdsh:{tr:'📤 Paylaş (WhatsApp)',en:'📤 Share (WhatsApp)',ru:'📤 Поделиться (WhatsApp)',ar:'📤 مشاركة (WhatsApp)',fr:'📤 Partager (WhatsApp)'},
+pdwa:{tr:'💬 WhatsApp ile link gönder',en:'💬 Send link on WhatsApp',ru:'💬 Отправить ссылку в WhatsApp',ar:'💬 إرسال الرابط عبر WhatsApp',fr:'💬 Envoyer le lien sur WhatsApp'},
+pddl:{tr:'⬇️ PDF olarak indir',en:'⬇️ Download PDF',ru:'⬇️ Скачать PDF',ar:'⬇️ تنزيل PDF',fr:'⬇️ Télécharger le PDF'},
+pdtx:{tr:'Papağan Kids Wear toptan katalog',en:'Papagan Kids Wear wholesale catalog',ru:'Оптовый каталог Papagan Kids Wear',ar:'كتالوج جملة Papagan Kids Wear',fr:'Catalogue de gros Papagan Kids Wear'},
+pdfe:{tr:'PDF hazırlanamadı, tekrar deneyin',en:'Could not prepare the PDF, please retry',ru:'Не удалось подготовить PDF, повторите',ar:'تعذر تحضير PDF، حاول مرة أخرى',fr:'Impossible de préparer le PDF, réessayez'},
 allc:{tr:'Tümü',en:'All',ru:'Все',ar:'الكل',fr:'Tous'},
 favh:{tr:'Beğendiklerim',en:'My favorites',ru:'Избранное',ar:'المفضلة',fr:'Mes favoris'},
 favempty:{tr:'Henüz beğendiğiniz model yok. Modellerin altındaki ♡ işaretine dokunun.',en:'No favorites yet. Tap the ♡ under a model.',ru:'Пока ничего нет. Нажмите ♡ под моделью.',ar:'لا توجد مفضلة بعد. اضغط ♡ تحت الموديل.',fr:'Aucun favori. Appuyez sur ♡ sous un modèle.'},
@@ -1145,14 +1151,72 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
  openFav();updFav()});
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-lk]'))setTimeout(updFav,0)});
 if($('favb'))$('favb').onclick=openFav;
-/* katalog PDF: yazdır penceresi (PDF olarak kaydet) */
-function catPdf(){var w=window.open('','_blank');if(!w){toast('Pop-up engellendi');return}
- var L=D.products.filter(function(p){return p.stock!=='out'}),rtl=LANG==='ar',base=location.origin+location.pathname.replace(/[^\/]*$/,'');
- var h='<!doctype html><html lang="'+LANG+'" dir="'+(rtl?'rtl':'ltr')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Papagan Kids Wear</title><style>@page{size:A4;margin:10mm}body{font-family:Arial,sans-serif;color:#222;margin:0;padding:8px}h1{font-size:20px;margin:0}.sub{color:#666;font-size:12px;margin:2px 0 12px}.it{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #ddd;page-break-inside:avoid}.im{display:flex;gap:4px}.im img{width:90px;height:112px;object-fit:cover;border-radius:6px}.tx{flex:1;font-size:12.5px;line-height:1.5}.tx b.c{font-size:15px}.pr{font-weight:700}.cl{color:#555}</style></head><body><h1>Papağan Kids Wear · '+esc(T('pdft'))+'</h1><div class="sub">'+esc(base)+(D.social&&D.social.wa?' · WhatsApp +'+esc(D.social.wa):'')+' · '+new Date().toLocaleDateString(LOC())+'</div>';
- L.forEach(function(p){var im=(p.imgs||[]).slice(0,2).map(function(u){return '<img src="'+esc(new URL(u,location.href).href)+'">'}).join('');
-  h+='<div class="it"><div class="im">'+im+'</div><div class="tx"><b class="c">'+esc(p.code)+'</b> · '+esc(p.name)+'<br><span class="pr">'+esc(T('unitp'))+': '+n2(cp(p.price))+' $ · '+esc(T('packp',[pk(p)]))+': '+n2(cp(p.price*pk(p)))+' $</span><br>'+esc(ageLine(p))+'<br>'+(p.sizes||[]).map(esc).join(' · ')+((p.colors&&p.colors.length)?'<br><span class="cl">🎨 '+p.colors.map(function(c){return esc(colLabel(c))}).join(', ')+'</span>':'')+'</div></div>'});
- h+='<script>window.onload=function(){setTimeout(function(){window.print()},500)}<\/script></body></html>';
- w.document.open();w.document.write(h);w.document.close()}
+/* katalog PDF: gerçek PDF dosyası üretir (her sayfa resim); WhatsApp'a paylaş / indir */
+var PDFC=null;
+function pdfWrap(x,t,w,max){var ws=String(t||'').split(/\s+/).filter(Boolean),ln=[],cur='';ws.forEach(function(s){var tt=cur?cur+' '+s:s;if(x.measureText(tt).width>w&&cur){ln.push(cur);cur=s}else cur=tt});if(cur)ln.push(cur);if(ln.length>max){ln=ln.slice(0,max);ln[max-1]=ln[max-1].replace(/.{0,2}$/,'…')}return ln}
+function pdfRR(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function pdfPage(L,idx,per,total,ims,o){
+ var PW=1240,PH=1754,cols=2,rows=4,m=44,hd=116,ft=64,gap=22,cw=(PW-2*m-gap)/cols,ch=(PH-hd-ft-m-(rows-1)*gap)/rows,rtl=o.rtl;
+ var c=document.createElement('canvas');c.width=PW;c.height=PH;var x=c.getContext('2d');
+ x.fillStyle='#f6f2ed';x.fillRect(0,0,PW,PH);
+ x.fillStyle='#1d1714';x.fillRect(0,0,PW,hd);x.textAlign='center';x.textBaseline='alphabetic';x.direction=rtl?'rtl':'ltr';
+ x.fillStyle='#ff8a3d';x.font='800 48px Arial, sans-serif';x.fillText('Papağan Kids Wear',PW/2,58);
+ x.fillStyle='#fff';x.font='600 26px Arial, sans-serif';x.fillText(o.title+' · '+o.date,PW/2,98);
+ for(var k=0;k<L.length;k++){var p=L[k],col=k%cols,row=Math.floor(k/cols),cx=m+col*(cw+gap),cy=hd+m*.6+row*(ch+gap);
+  x.fillStyle='#fff';pdfRR(x,cx,cy,cw,ch,18);x.fill();x.strokeStyle='#e7e1da';x.lineWidth=2;x.stroke();
+  var pw=Math.round(cw*.46),ph=ch-24,px=rtl?cx+cw-12-pw:cx+12,py=cy+12;
+  x.fillStyle='#f3f0ec';x.fillRect(px,py,pw,ph);
+  var im=ims[k];if(im){var s=Math.min(pw/im.width,ph/im.height),w=im.width*s,h=im.height*s;x.drawImage(im,px+(pw-w)/2,py+(ph-h)/2,w,h)}
+  var tw=cw-pw-12-16-12,tx=rtl?px-16:px+pw+16,y=cy+52;x.textAlign=rtl?'right':'left';
+  x.fillStyle='#111';x.font='800 38px Arial, sans-serif';x.fillText(p.code,tx,y);y+=12;
+  x.fillStyle='#555';x.font='600 23px Arial, sans-serif';pdfWrap(x,p.name,tw,2).forEach(function(t){y+=29;x.fillText(t,tx,y)});y+=14;
+  x.fillStyle='#b23c00';x.font='800 26px Arial, sans-serif';
+  pdfWrap(x,o.unit+': '+n2(cp(p.price))+' $',tw,1).concat(pdfWrap(x,o.pack(p)+': '+n2(cp(p.price*pk(p)))+' $',tw,2)).forEach(function(t){y+=33;x.fillText(t,tx,y)});y+=12;
+  x.fillStyle='#333';x.font='600 22px Arial, sans-serif';pdfWrap(x,ageLine(p),tw,2).forEach(function(t){y+=28;x.fillText(t,tx,y)});
+  x.fillStyle='#666';x.font='500 21px Arial, sans-serif';pdfWrap(x,(p.sizes||[]).join(' · '),tw,2).forEach(function(t){y+=27;x.fillText(t,tx,y)});
+  x.textAlign='center'}
+ x.fillStyle='#777';x.font='500 22px Arial, sans-serif';x.fillText(o.foot,PW/2,PH-26);
+ x.direction='ltr';x.textAlign=rtl?'left':'right';x.fillText((idx+1)+' / '+total,rtl?m:PW-m,PH-26);
+ return new Promise(function(res){c.toBlob(function(b){res(b)},'image/jpeg',.82)})}
+function pdfMake(jp){ /* jp: [{w,h,b:Uint8Array}] → Blob (PDF) */
+ var enc=new TextEncoder(),parts=[],len=0,offs=[];
+ function put(v){var b=typeof v==='string'?enc.encode(v):v;parts.push(b);len+=b.length}
+ function ob(n){offs[n]=len;put(n+' 0 obj\n')}
+ put('%PDF-1.4\n');put(new Uint8Array([0x25,0xE2,0xE3,0xCF,0xD3,0x0A]));
+ var kids=jp.map(function(_,i){return (5+3*i)+' 0 R'}).join(' ');
+ ob(1);put('<</Type/Catalog/Pages 2 0 R>>\nendobj\n');
+ ob(2);put('<</Type/Pages/Kids['+kids+']/Count '+jp.length+'>>\nendobj\n');
+ jp.forEach(function(j,i){var a=3+3*i,cs='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+  ob(a);put('<</Type/XObject/Subtype/Image/Width '+j.w+'/Height '+j.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+j.b.length+'>>\nstream\n');put(j.b);put('\nendstream\nendobj\n');
+  ob(a+1);put('<</Length '+cs.length+'>>\nstream\n'+cs+'\nendstream\nendobj\n');
+  ob(a+2);put('<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</Im0 '+a+' 0 R>>>>/Contents '+(a+1)+' 0 R>>\nendobj\n')});
+ var n=3+3*jp.length,xr=len,s='xref\n0 '+n+'\n0000000000 65535 f \n';
+ for(var i=1;i<n;i++)s+=('0000000000'+offs[i]).slice(-10)+' 00000 n \n';
+ put(s+'trailer\n<</Size '+n+'/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF\n');
+ return new Blob(parts,{type:'application/pdf'})}
+function pdfShow(bl,txt){
+ var f=null;try{f=new File([bl],'Papagan-Kids-Katalog.pdf',{type:'application/pdf'})}catch(e){}
+ var canS=false;try{canS=!!(f&&navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}
+ var h='';
+ if(canS)h+='<button type="button" class="btn pri" id="pdsh" style="width:100%">'+esc(T('pdsh'))+'</button>';
+ else h+='<a class="btn pri" id="pdwa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'" style="width:100%;text-align:center;box-sizing:border-box">'+esc(T('pdwa'))+'</a>';
+ h+='<button type="button" class="btn" id="pddl" style="width:100%;margin-top:8px">'+esc(T('pddl'))+'</button>';
+ fsheet(T('pdft'),h);
+ if($('pdsh'))$('pdsh').onclick=function(){navigator.share({files:[f],title:T('pdft'),text:txt}).catch(function(){})};
+ $('pddl').onclick=function(){var u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download='Papagan-Kids-Katalog.pdf';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},4000)}}
+function catPdf(){
+ var L=D.products.filter(function(p){return p.stock!=='out'});if(!L.length){toast(T('pdfe'));return}
+ var key=LANG+'|'+(CUST?CUST.pct:0)+'|'+L.map(function(p){return p.id+':'+p.price+':'+(p.imgs&&p.imgs[0])}).join(','),base=location.origin+location.pathname.replace(/[^\/]*$/,''),txt=T('pdtx')+': '+base;
+ if(PDFC&&PDFC.key===key){pdfShow(PDFC.bl,txt);return}
+ var per=8,total=Math.ceil(L.length/per),o={rtl:LANG==='ar',title:T('pdft'),date:new Date().toLocaleDateString(LOC()),unit:T('unitp'),pack:function(p){return T('packp',[pk(p)])},foot:base.replace(/^https?:\/\//,'').replace(/\/$/,'')+(D.social&&D.social.wa?'  ·  WhatsApp +'+D.social.wa:'')},jp=[];
+ fsheet(T('pdft'),'<div id="pdpg" style="text-align:center;padding:14px 0;font-weight:600"></div>');
+ function step(i){
+  if(i>=total){var bl=pdfMake(jp);PDFC={key:key,bl:bl};pdfShow(bl,txt);return Promise.resolve()}
+  var pg=$('pdpg');if(pg)pg.textContent=T('pdfw',[i+1,total]);
+  var part=L.slice(i*per,i*per+per);
+  return Promise.all(part.map(function(p){var u=p.imgs&&p.imgs[0];return u?loadBm(u).catch(function(){return null}):Promise.resolve(null)})).then(function(ims){
+   return pdfPage(part,i,per,total,ims,o).then(function(b){ims.forEach(function(im){try{im&&im.close&&im.close()}catch(e){}});if(!b)throw new Error('jpg');return b.arrayBuffer()})}).then(function(ab){jp.push({w:1240,h:1754,b:new Uint8Array(ab)});return new Promise(function(r){setTimeout(r,0)})}).then(function(){return step(i+1)})}
+ step(0).catch(function(e){toast(T('pdfe'));try{$('fsheet').classList.remove('on')}catch(x){}})}
 if($('pdfb'))$('pdfb').onclick=catPdf;
 /* sipariş: ad + ülke */
 function orderWho(){var n=($('on')||{}).value||'',c=($('oc')||{}).value||'',iso=($('oc')&&$('oc').getAttribute('data-iso'))||'',t=($('ot')||{}).value||'';if(iso&&c)c=cname(iso,'tr');return (n.trim()?'Ad: '+n.trim()+'\n':'')+(c.trim()?'Ülke: '+c.trim()+'\n':'')+(t.trim()?'Tel: '+t.trim()+'\n':'')}
