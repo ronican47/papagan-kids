@@ -1673,6 +1673,36 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   for(var k=0;k<(innerWidth<600?28:55);k++)F.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,s:.3+Math.random()*.8,w:Math.random()*6});
   (function f(){if(!document.hidden){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.8)';F.forEach(function(p){p.y+=p.s;p.w+=.02;p.x+=Math.sin(p.w)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill()})}requestAnimationFrame(f)})()}
 }catch(e){}})();
+/* ===== Yılbaşı: geri sayım şeridi + şapkalı papağan (tarihe göre kendiliğinden açılıp kapanır) ===== */
+(function(){try{
+ var now=new Date(),mo=now.getMonth(),dy=now.getDate(),
+  sezon=(mo===11&&dy>=10)||(mo===0&&dy<=3),sapka=(mo===11&&dy>=15)||(mo===0&&dy<=3);
+ if(!sezon)return;
+ /* şapka: maskotun başına kırmızı yılbaşı şapkası (asıl resim değişmez, üstüne çizilir) */
+ var pm=document.getElementById('pmk');
+ if(sapka&&pm){var sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','0 0 180 245');sv.setAttribute('class','nyh');
+  sv.innerHTML='<g transform="translate(68 50) rotate(-12)"><path d="M-66 2C-62-32-32-64 6-78C26-86 44-82 52-72C40-68 34-56 38-40C44-14 58-2 68 2Z" fill="#d61f2c" stroke="#9c1019" stroke-width="2.5" stroke-linejoin="round"/><path d="M-40-34C-22-48-4-56 12-60" fill="none" stroke="#f05a63" stroke-width="5" stroke-linecap="round" opacity=".7"/><rect x="-74" y="-6" width="150" height="24" rx="12" fill="#fff" stroke="#e3dcd6" stroke-width="2"/><circle cx="58" cy="-70" r="13" fill="#fff" stroke="#e3dcd6" stroke-width="2"/></g>';
+  pm.appendChild(sv)}
+ /* geri sayım şeridi */
+ var TX={tr:{n:'🎄 Yılbaşına {n} gün kaldı!',t:'🎄 Yılbaşına {t} kaldı! 🎉',h:'🎉 Mutlu yıllar {y}! 🎉',p:'2 paket al, %{p} indirim kazan 🎁'},
+  en:{n:'🎄 New Year in {n} days!',t:'🎄 New Year in {t}! 🎉',h:'🎉 Happy New Year {y}! 🎉',p:'Buy 2 packs, get {p}% off 🎁'},
+  fr:{n:'🎄 Le Nouvel An dans {n} jours !',t:'🎄 Nouvel An dans {t} ! 🎉',h:'🎉 Bonne année {y} ! 🎉',p:'Achète 2 lots, gagne {p} % 🎁'},
+  ar:{n:'🎄 باقي {n} يوم على رأس السنة!',t:'🎄 باقي {t} على رأس السنة! 🎉',h:'🎉 سنة {y} سعيدة! 🎉',p:'اشترِ عبوتين واحصل على خصم {p}٪ 🎁'},
+  ru:{n:'🎄 До Нового года {n} дн.!',t:'🎄 До Нового года {t}! 🎉',h:'🎉 С Новым {y} годом! 🎉',p:'2 упаковки — скидка {p}% 🎁'}};
+ var gun=now.getFullYear()+'-'+mo+'-'+dy;try{if(localStorage.getItem('pkw_ny')===gun)return}catch(e){}
+ var st=document.createElement('style');st.textContent='.nyh{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}#nys{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 10px;padding:7px 38px 7px 12px;background:linear-gradient(90deg,#a50f1c,#d92b2b 50%,#a50f1c);color:#fff;font-weight:700;font-size:.86rem;line-height:1.35;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}#nys span+span{font-weight:600;opacity:.95}#nys button{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:15px;line-height:1;cursor:pointer}[dir=rtl] #nys{padding:7px 12px 7px 38px}[dir=rtl] #nys button{right:auto;left:8px}';document.head.appendChild(st);
+ var el=document.createElement('div');el.id='nys';el.setAttribute('role','status');var a=document.createElement('span'),b=document.createElement('span'),x=document.createElement('button');x.type='button';x.setAttribute('aria-label','×');x.textContent='×';el.appendChild(a);el.appendChild(b);el.appendChild(x);document.body.insertBefore(el,document.body.firstChild);
+ x.onclick=function(){el.style.display='none';try{localStorage.setItem('pkw_ny',gun)}catch(e){}};
+ function pad(v){return(v<10?'0':'')+v}
+ function tick(){var d=new Date(),l=TX[window.LANG]?window.LANG:'en',T2=TX[l],y=d.getFullYear(),mm=d.getMonth();
+  if(mm===0){a.textContent=T2.h.replace('{y}',y);b.textContent='';if(d.getDate()>3)el.style.display='none';return}
+  var hedef=new Date(y+1,0,1),bas=new Date(y,mm,d.getDate()),gn=Math.round((hedef-bas)/864e5);
+  if(gn>=2)a.textContent=T2.n.replace('{n}',gn);
+  else{var ms=Math.max(0,hedef-d),h=Math.floor(ms/36e5),mi=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);a.textContent=T2.t.replace('{t}',pad(h)+':'+pad(mi)+':'+pad(s))}
+  var p=10;try{p=TIERS[TIERS.length-1].pct}catch(e){}
+  b.textContent=T2.p.replace('{p}',p);el.dir=l==='ar'?'rtl':'ltr'}
+ tick();setInterval(tick,1000)
+}catch(e){}})();
 </script>
 </body>
 </html>
