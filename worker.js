@@ -57,16 +57,16 @@ async function odemeBaslat(req,env,u){
  if(!await birKez('odeme-dene-'+(req.headers.get('CF-Connecting-IP')||'x'),5))return js({err:'yavas'},429);
  const r=await fetch(API+'/api/track?no='+encodeURIComponent(no)+'&n='+encodeURIComponent(n));
  if(!r.ok)return js({err:'siparis'},404);
- const s=await r.json(),t=Math.round((+s.total||0)*100)/100;
+ const s=await r.json(),t=Math.round((+s.total||0)*100)/100,fy=t.toFixed(2);
  if(!(t>0))return js({err:'tutar'},400);
  if(await caches.default.match(new Request('https://www.papagankids.com/__bir/'+encodeURIComponent('odendi-'+no))))return js({err:'odendi'},409);
  const ad=n.split(/\s+/),soy=ad.length>1?ad.pop():n,adr={contactName:n,city:c,country:c,address:c};
- const j=await iyzi(env,'/payment/iyzipos/checkoutform/initialize/auth',{locale:l==='tr'?'tr':'en',conversationId:no,price:String(t),paidPrice:String(t),currency:'USD',basketId:no,paymentGroup:'PRODUCT',
-  callbackUrl:u.origin+'/odeme/sonuc?no='+encodeURIComponent(no)+'&l='+l,enabledInstallments:[1,2,3,6,9,12],
+ const j=await iyzi(env,'/payment/iyzipos/checkoutform/initialize/auth',{locale:l==='tr'?'tr':'en',conversationId:no,price:fy,paidPrice:fy,currency:'USD',basketId:no,paymentGroup:'PRODUCT',
+  callbackUrl:u.origin+'/odeme/sonuc?no='+encodeURIComponent(no)+'&l='+l,
   buyer:{id:no,name:ad.join(' ')||n,surname:soy,...(ph.length>7?{gsmNumber:ph[0]==='+'?ph:'+'+ph}:{}),email:em,identityNumber:'11111111111',registrationAddress:c,ip:req.headers.get('CF-Connecting-IP')||'85.34.78.112',city:c,country:c},
   shippingAddress:adr,billingAddress:adr,
-  basketItems:[{id:no,name:'Toptan çocuk giyim siparişi '+no,category1:'Çocuk giyim',itemType:'PHYSICAL',price:String(t)}]});
- if(j.status!=='success'||!j.paymentPageUrl)return js({err:'iyzico',m:kis(j.errorMessage,200)},502);
+  basketItems:[{id:no,name:'Toptan çocuk giyim siparişi '+no,category1:'Çocuk giyim',itemType:'PHYSICAL',price:fy}]});
+ if(j.status!=='success'||!j.paymentPageUrl)return js({err:'iyzico',m:kis(j.errorMessage,200),k:kis(j.errorCode,20)},502);
  return js({url:j.paymentPageUrl})}
 const SY={
  ok:{tr:'Ödemeniz alındı ✓',en:'Payment received ✓',fr:'Paiement reçu ✓',ar:'تم استلام الدفع ✓',ru:'Оплата получена ✓'},
