@@ -170,6 +170,7 @@ footer{background:var(--accent);color:#fff;font-size:.92rem;font-weight:600;padd
 #hqr{display:grid;gap:8px;margin:0 0 14px}#hqr:empty{display:none}#hqr .hqi{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}#hqr img{width:52px;height:64px;object-fit:cover;border-radius:8px;flex:none}#hqr .hqi div{flex:1;min-width:0}#hqr .btn{flex:none}.panel.ara>:not(h2):not(#aq):not(#acnt):not(#abulk):not(#elist):not(:has(+#aq)){display:none}
 .hs input{width:100%;padding:14px 16px;border-radius:14px;border:2px solid #f0c9a8;background:var(--card);color:var(--text);font-size:1.05rem;margin:0 0 14px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
 .cml{max-height:38vh;overflow:auto}.cmi{padding:8px 0;border-bottom:1px solid var(--line)}.cmi p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.cmi small{color:var(--muted)}
+.pcs{display:flex;flex-direction:column;gap:1px;font-size:.8rem;color:var(--muted);line-height:1.3}.pcs b{color:var(--text);font-weight:700}.pcs span::before{content:'• '}@media(max-width:600px){.pcs{font-size:.62rem}}
 </style>
 </head>
 <body>
@@ -255,6 +256,8 @@ codel:{tr:'KOD',en:'CODE',ru:'КОД',ar:'الكود',fr:'CODE'},
 unitp:{tr:'Adet fiyatı',en:'Unit price',ru:'Цена за штуку',ar:'سعر القطعة',fr:'Prix unitaire'},
 packp:{tr:'Paket ({0} adet)',en:'Pack ({0} pcs)',ru:'Упаковка ({0} шт.)',ar:'العبوة ({0} قطعة)',fr:'Lot ({0} pcs)'},
 agepx:{tr:'{0} · {1} parça',en:'{0} · {1} pieces',ru:'{0} · {1} предм.',ar:'{0} · {1} قطع',fr:'{0} · {1} pièces'},
+agerng:{tr:'Yaş {0}–{1}',en:'Age {0}–{1}',ru:'Возраст {0}–{1}',ar:'العمر {0}–{1}',fr:'Âge {0}–{1}'},
+pcsn:{tr:'{0} parça',en:'{0} pieces',ru:'{0} предм.',ar:'{0} قطع',fr:'{0} pièces'},
 agepc:{tr:'Yaş {0}–{1} · {2} parça',en:'Age {0}–{1} · {2} pieces',ru:'Возраст {0}–{1} · {2} предм.',ar:'العمر {0}–{1} · {2} قطع',fr:'Âge {0}–{1} · {2} pièces'},
 parts:{tr:'Parçalar',en:'Pieces',ru:'Состав',ar:'القطع',fr:'Pièces'},
 addo:{tr:'Siparişe ekle',en:'Add to order',ru:'Добавить в заказ',ar:'أضف إلى الطلب',fr:'Ajouter à la commande'},
@@ -632,6 +635,8 @@ function colHtml(p){if(!p.colors||!p.colors.length)return '';return '<div class=
 function stkHtml(p){if(p.stock==='out')return '<span class="stk">'+T('soldout')+'</span>';if(p.stock==='low')return '<span class="stk lo">'+(p.left>0?T('leftn',[p.left]):T('lowst'))+'</span>';return ''}
 
 /* ===== v6: yeni etiketi süresi, beden düzeni, filtreler, sepet satırları ===== */
+function ageOnly(p){return p.ageTxt?p.ageTxt:T('agerng',[p.min,p.max])}
+function pcsHtml(p){var it=(p.items||[]).filter(Boolean),n=p.pieces||it.length;if(!n&&!it.length)return '';return '<div class="pcs">'+(n?'<b>'+esc(T('pcsn',[n]))+'</b>':'')+it.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>'}
 function ageLine(p){if(p.ageTxt)return p.pieces?T('agepx',[p.ageTxt,p.pieces]):p.ageTxt;return T('agepc',[p.min,p.max,p.pieces])}
 
 /* ===== v7: sipariş no, tekrarla, ilerleme ===== */
@@ -695,7 +700,7 @@ function card(p){
  return '<article class="card'+(p.stock==='out'?' soldout':'')+'" data-pid="'+p.id+'">'+ph+'<div class="body"><div class="code">'+T('codel')+' '+esc(p.code)+(gnd(p)?' · '+GL[gnd(p)]:'')+'</div>'+
  '<div class="pr"><div><span>'+T('unitp')+'</span><span><b>'+pw(p.price)+'</b> <em>≈ '+tl(cp(p.price))+' ₺'+fxs(cp(p.price))+'</em></span></div>'+
  '<div><span>'+T('packp',[pk(p)])+'</span><span><b>'+pw(p.price*pk(p))+'</b> <em>≈ '+tl(cp(p.price*pk(p)))+' ₺'+fxs(cp(p.price*pk(p)))+'</em></span></div></div>'+
- '<div class="meta">'+ageLine(p)+'</div>'+((p.sizes&&p.sizes.length)?'<div class="sizes">'+p.sizes.map(function(z){return '<i>'+esc(z)+'</i>'}).join('')+'</div>':'')+
+ '<div class="meta">'+esc(ageOnly(p))+'</div>'+pcsHtml(p)+((p.sizes&&p.sizes.length)?'<div class="sizes">'+p.sizes.map(function(z){return '<i>'+esc(z)+'</i>'}).join('')+'</div>':'')+
  '<div class="act"><button class="btn pri" data-add="'+p.id+'"'+(p.stock==='out'?' disabled':'')+'>'+(p.stock==='out'?T('soldout'):T('addo'))+'</button><button class="btn wa" data-wa="'+p.id+'">WhatsApp</button></div>'+socBtn(p)+'</div></article>'}
 function render(){
  try{fillSel()}catch(e){}
