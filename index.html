@@ -1557,5 +1557,35 @@ function goHome(){
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#homeb');if(!b)return;e.preventDefault();goHome()});
 })();
 </script>
+<script>
+/* ===== Papağan maskotu + yılbaşı karı (eğlence) ===== */
+(function(){try{
+ var Y={tr:['Merhaba! 🦜 Ben Papağan!','Yeni modellere baktın mı? 👀','2 paket al, %{p} indirim kazan! 🎁','Toptan fiyatlar burada! 💵','Beğendiğin modele ❤️ bas, kaybolmasın!','Sorun mu var? WhatsApp\'tan yaz! 💬','Mutlu yıllar! 🎄'],
+  en:['Hello! 🦜 I\'m Papağan!','Have you seen the new models? 👀','Buy 2 packs, get {p}% off! 🎁','Wholesale prices right here! 💵','Tap ❤️ to save the models you like!','Questions? Message us on WhatsApp! 💬','Happy New Year! 🎄'],
+  fr:['Bonjour ! 🦜 Je suis Papağan !','Tu as vu les nouveaux modèles ? 👀','Achète 2 lots, gagne {p} % ! 🎁','Les prix de gros sont ici ! 💵','Touche ❤️ pour garder tes modèles préférés !','Une question ? Écris-nous sur WhatsApp ! 💬','Bonne année ! 🎄'],
+  ar:['مرحباً! 🦜 أنا ببغاء!','هل رأيت الموديلات الجديدة؟ 👀','اشترِ عبوتين واحصل على خصم {p}٪! 🎁','أسعار الجملة هنا! 💵','اضغط ❤️ لحفظ الموديلات التي تعجبك!','لديك سؤال؟ راسلنا عبر واتساب! 💬','سنة سعيدة! 🎄'],
+  ru:['Привет! 🦜 Я Папаган!','Видели новые модели? 👀','Купите 2 упаковки — скидка {p}%! 🎁','Оптовые цены здесь! 💵','Нажмите ❤️, чтобы сохранить модель!','Вопросы? Пишите в WhatsApp! 💬','С Новым годом! 🎄']},
+  S={tr:['Harika seçim! 🎉','Süper! Sepete eklendi 🛒','Bir tane daha? 😄'],en:['Great choice! 🎉','Super! Added to cart 🛒','One more? 😄'],fr:['Excellent choix ! 🎉','Super ! Ajouté au panier 🛒','Encore un ? 😄'],ar:['اختيار رائع! 🎉','ممتاز! أُضيف إلى السلة 🛒','واحد آخر؟ 😄'],ru:['Отличный выбор! 🎉','Добавлено в корзину 🛒','Ещё одну? 😄']};
+ var L=function(){return Y[window.LANG]?window.LANG:'en'},pc=function(){try{return TIERS[TIERS.length-1].pct}catch(e){return 10}};
+ var st=document.createElement('style');st.textContent='#pmk{position:fixed;left:12px;bottom:86px;z-index:25;width:62px;height:62px;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));animation:pmkU 3.2s ease-in-out infinite}#pmk img{width:100%;height:100%;border-radius:50%;display:block}#pmk .sp{position:absolute;top:-14px;left:9px;font-size:26px;line-height:1;transform:rotate(-18deg);pointer-events:none}#pmk.hop{animation:pmkH .7s ease-in-out 2}#pmb{position:fixed;left:14px;bottom:172px;z-index:25;max-width:min(240px,calc(100vw - 110px));background:#fff;color:#2a2420;border-radius:16px 16px 16px 4px;padding:9px 12px;font:700 .82rem/1.3 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;transform:translateY(8px) scale(.9);transition:opacity .25s,transform .25s;pointer-events:none}#pmb.on{opacity:1;transform:none;pointer-events:auto}[dir=rtl] #pmk{left:auto;right:12px}[dir=rtl] #pmb{left:auto;right:14px;border-radius:16px 16px 4px 16px}@keyframes pmkU{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-4deg)}}@keyframes pmkH{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-22px) scale(1.12) rotate(-10deg)}60%{transform:translateY(0) scale(.95) rotate(8deg)}}#pmsn{position:fixed;inset:0;pointer-events:none;z-index:24}@media(prefers-reduced-motion:reduce){#pmk{animation:none}#pmsn{display:none}}';document.head.appendChild(st);
+ var lg=document.querySelector('img.lg'),b=document.createElement('button');b.id='pmk';b.type='button';b.setAttribute('aria-label','Papağan');
+ var im=document.createElement('img');im.alt='';im.src=(lg&&lg.src)||'icon-192.png';b.appendChild(im);
+ var d=new Date(),kis=(d.getMonth()===11&&d.getDate()>=10)||(d.getMonth()===0&&d.getDate()<=10);
+ if(kis){var sp=document.createElement('span');sp.className='sp';sp.textContent='🎅';b.appendChild(sp)}
+ var bb=document.createElement('div');bb.id='pmb';bb.setAttribute('role','status');document.body.appendChild(bb);document.body.appendChild(b);
+ var i=0,tm=0;function say(t){bb.textContent=t;bb.classList.add('on');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');clearTimeout(tm);tm=setTimeout(function(){bb.classList.remove('on')},4200)}
+ function next(){var a=Y[L()].filter(function(x,k){return kis||k!==6});var t=a[i%a.length].replace('{p}',pc());i++;say(t)}
+ b.onclick=next;bb.onclick=function(){bb.classList.remove('on')};
+ setTimeout(function(){if(!document.querySelector('.sheet.on'))next()},3500);
+ var ot=window.toast;if(typeof ot==='function'){window.toast=function(m){ot.apply(this,arguments);try{if(m===T('added')){var a=S[L()];say(a[Math.floor(Math.random()*a.length)])}}catch(e){}}}
+ /* sepet açıkken maskot gizlenir */
+ new MutationObserver(function(){var o=!!document.querySelector('.sheet.on,#mp.on,#lb.on');b.style.display=bb.style.display=o?'none':''}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+ if(kis&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+  var c=document.createElement('canvas');c.id='pmsn';document.body.appendChild(c);var x=c.getContext('2d'),W,H,F=[];
+  function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
+  for(var k=0;k<(innerWidth<600?28:55);k++)F.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,s:.3+Math.random()*.8,w:Math.random()*6});
+  (function f(){if(!document.hidden){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.8)';F.forEach(function(p){p.y+=p.s;p.w+=.02;p.x+=Math.sin(p.w)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill()})}requestAnimationFrame(f)})()}
+}catch(e){}})();
+</script>
 </body>
 </html>
