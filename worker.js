@@ -61,7 +61,7 @@ async function odemeBaslat(req,env,u){
  if(!(t>0))return js({err:'tutar'},400);
  if(await caches.default.match(new Request('https://www.papagankids.com/__bir/'+encodeURIComponent('odendi-'+no))))return js({err:'odendi'},409);
  const ad=n.split(/\s+/),soy=ad.length>1?ad.pop():n,adr={contactName:n,city:c,country:c,address:c};
- const j=await iyzi(env,'/payment/iyzipos/checkoutform/initialize/auth',{locale:l==='tr'?'tr':'en',conversationId:no,price:fy,paidPrice:fy,currency:'USD',basketId:no,paymentGroup:'PRODUCT',
+ const j=await iyzi(env,'/payment/iyzipos/checkoutform/initialize/auth/ecom',{locale:l==='tr'?'tr':'en',conversationId:no,price:fy,paidPrice:fy,currency:'USD',basketId:no,paymentGroup:'PRODUCT',
   callbackUrl:u.origin+'/odeme/sonuc?no='+encodeURIComponent(no)+'&l='+l,
   buyer:{id:no,name:ad.join(' ')||n,surname:soy,...(ph.length>7?{gsmNumber:ph[0]==='+'?ph:'+'+ph}:{}),email:em,identityNumber:'11111111111',registrationAddress:c,ip:req.headers.get('CF-Connecting-IP')||'85.34.78.112',city:c,country:c},
   shippingAddress:adr,billingAddress:adr,
@@ -97,8 +97,8 @@ export default{async fetch(req,env){
    buyer:{id:'BY1',name:'Deneme',surname:'Kisi',email:'papagan.kids@gmail.com',identityNumber:'11111111111',registrationAddress:'Zeytinburnu',ip:'85.34.78.112',city:'Istanbul',country:'Turkey'},shippingAddress:ad,billingAddress:ad,
    basketItems:[{id:'BI1',name:'Deneme',category1:'Giyim',itemType:'PHYSICAL',price:'1.00'}]};
   const o={bin:await iyzi(env,'/payment/bin/check',{locale:'tr',binNumber:'554960'}),
-   tl:await iyzi(env,'/payment/iyzipos/checkoutform/initialize/auth',temel),
-   usd:await iyzi(env,'/payment/iyzipos/checkoutform/initialize/auth',{...temel,currency:'USD'}),ipv:ip.includes(':')};
+   tl:await iyzi(env,'/payment/iyzipos/checkoutform/initialize/auth/ecom',temel),
+   usd:await iyzi(env,'/payment/iyzipos/checkoutform/initialize/auth/ecom',{...temel,currency:'USD'}),ipv:ip.includes(':')};
   for(const k of['tl','usd'])if(o[k].token)o[k]={status:o[k].status,url:!!o[k].paymentPageUrl};
   return js(o)}
  if(u.pathname==='/odeme/acik')return js({acik:!!(env.IYZICO_API_KEY&&env.IYZICO_SECRET_KEY)});
