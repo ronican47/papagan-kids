@@ -95,7 +95,14 @@ async function odemeSonuc(req,env,u){
   const t='💳 KARTLA ÖDENDİ: '+no+'\n\n💵 '+tut+((+j.installment||1)>1?' ('+j.installment+' taksit)':'')+'\n\niyzico işlem no: '+kis(j.paymentId,30)+'\nTutarı siparişle karşılaştırıp kargolayın.';
   await Promise.all(String(SOHBET(env)).split(',').map(x=>x.trim()).filter(Boolean).map(c=>tg(env,'sendMessage',{chat_id:c,text:t}).catch(()=>0)))}
  return sonucSayfa(l,ok,no,tut)}
+/* Her yanıta güvenlik başlıkları: başka sitede gizlice gömülemez, hep https, tarayıcı türü tahmin etmez */
+const GUV={'X-Frame-Options':'SAMEORIGIN','Content-Security-Policy':"frame-ancestors 'self'",'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Strict-Transport-Security':'max-age=31536000','Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()'};
 export default{async fetch(req,env){
+ const r=await yanit(req,env),h=new Headers(r.headers);
+ for(const k in GUV)if(!h.has(k))h.set(k,GUV[k]);
+ if(/^\/yonetim(\.html)?\/?$/i.test(new URL(req.url).pathname))h.set('X-Robots-Tag','noindex, nofollow');
+ return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h})}};
+async function yanit(req,env){
  const u=new URL(req.url);
  if(u.pathname==='/odeme/acik')return js({acik:!!(env.IYZICO_API_KEY&&env.IYZICO_SECRET_KEY)});
  if(u.pathname==='/odeme'&&req.method==='POST')return odemeBaslat(req,env,u).catch(()=>js({err:'hata'},500));
@@ -113,4 +120,4 @@ export default{async fetch(req,env){
  if(r.status===404&&req.method==='GET'&&!/\.\w{2,5}$/.test(u.pathname)){
   const m=/^\/(iletisim|hakkimizda|gizlilik-sozlesmesi|iptal-ve-iade-kosullari)\/?$/i.exec(u.pathname);
   return Response.redirect(u.origin+(m?'/'+m[1].toLowerCase():'/'),302)}
- return r}};
+ return r}
