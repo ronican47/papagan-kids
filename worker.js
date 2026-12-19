@@ -17,12 +17,14 @@ async function bildir(req,env){
  if(!/^PK-?\d{3,8}$/i.test(no))return new Response('no',{status:400});
  /* sipariş gerçekten kayıtlı mı */
  const r=await fetch(API+'/api/track?no='+encodeURIComponent(no)+'&n='+encodeURIComponent(n));
- if(!r.ok)return new Response('yok',{status:404});
- const s=await r.json();
+ /* Ad boş bırakılan siparişler sistemde ada göre bulunamaz; yine de bildirilir ama "kontrol edin" uyarısıyla */
+ if(!r.ok&&n)return new Response('yok',{status:404});
+ const dog=r.ok,s=dog?await r.json():{total:(Array.isArray(b.lines)?b.lines:[]).slice(0,40).reduce((t,x)=>t+(+(x&&x.l)||0),0)};
+ if(!dog&&!await birKez('adsiz-'+(req.headers.get('CF-Connecting-IP')||'x'),30))return new Response('yavas',{status:429});
  if(!await birKez('siparis-'+no.toUpperCase(),86400))return new Response('tekrar');
  const L=(Array.isArray(b.lines)?b.lines:[]).slice(0,40).map(x=>'• '+kis(x&&x.c,30)+': '+(+(x&&x.k)||0)+' paket ('+(+(x&&x.q)||0)+' adet)'+(x&&x.col?' '+kis(x.col,20):''));
  const tel=kis(b.ph,30).replace(/[^\d+]/g,'');
- const t='🛒 YENİ SİPARİŞ '+no+'\n\n👤 '+(n||'Ad yazılmamış')+(b.c?'\n🌍 '+kis(b.c,60):'')+(tel?'\n📞 '+tel:'')+'\n\n'+L.join('\n')+'\n\n💵 Toplam: '+(+s.total||0)+' $'+'\n\nMüşterinin WhatsApp mesajı gelmediyse siz yazın. Durum: yönetim → 📦 Siparişler';
+ const t='🛒 YENİ SİPARİŞ '+no+'\n\n👤 '+(n||'Ad yazılmamış')+(b.c?'\n🌍 '+kis(b.c,60):'')+(tel?'\n📞 '+tel:'')+'\n\n'+L.join('\n')+'\n\n💵 Toplam: '+(Math.round((+s.total||0)*100)/100)+' $'+(dog?'':'\n⚠️ Müşteri adını yazmadı. Tutarı yönetim → 📦 Siparişler\'den kontrol edin.')+'\n\nMüşterinin WhatsApp mesajı gelmediyse siz yazın. Durum: yönetim → 📦 Siparişler';
  const R=await Promise.all(String(SOHBET(env)).split(',').map(x=>x.trim()).filter(Boolean).map(c=>tg(env,'sendMessage',{chat_id:c,text:t.slice(0,4000)}).catch(()=>({ok:false}))));
  return new Response(R.some(x=>x.ok)?'tamam':'gitmedi',{status:R.some(x=>x.ok)?200:502})}
 /* Kurulum: bota /start yazan kişiye kendi numarasını bot üzerinden gönderir; sayfada numara göstermez. */
