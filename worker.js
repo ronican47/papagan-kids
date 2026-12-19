@@ -55,7 +55,6 @@ async function odemeBaslat(req,env,u){
  const no=kis(b.no,20).toUpperCase(),n=kis(b.n,60),em=kis(b.em,90),c=kis(b.c,50)||'Turkey',ph=kis(b.ph,24).replace(/[^\d+]/g,''),l=DIL.includes(b.l)?b.l:'en';
  if(!/^PK-?\d{3,8}$/.test(no))return js({err:'no'},400);
  if(!/^[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}$/i.test(em))return js({err:'email'},400);
- if(n.length<2)return js({err:'ad'},400);
  if(!await birKez('odeme-dene-'+(req.headers.get('CF-Connecting-IP')||'x'),5))return js({err:'yavas'},429);
  const r=await fetch(API+'/api/track?no='+encodeURIComponent(no)+'&n='+encodeURIComponent(n));
  if(!r.ok)return js({err:'siparis'},404);
@@ -66,10 +65,11 @@ async function odemeBaslat(req,env,u){
  const fy=(Math.round(t*kur*100)/100).toFixed(2);
  if(!(t>0))return js({err:'tutar'},400);
  if(await caches.default.match(new Request('https://www.papagankids.com/__bir/'+encodeURIComponent('odendi-'+no))))return js({err:'odendi'},409);
- const ad=n.split(/\s+/),soy=ad.length>1?ad.pop():n,adr={contactName:n,city:c,country:c,address:c};
+ /* Ad boş bırakıldıysa iyzico'ya genel bir ad gider; sipariş yine sunucudaki kayıtla doğrulanır */
+ const an=n.length>=2?n:'Papagan Musteri',ad=an.split(/\s+/),soy=ad.length>1?ad.pop():an,adr={contactName:an,city:c,country:c,address:c};
  const j=await iyzi(env,'/payment/iyzipos/checkoutform/initialize/auth/ecom',{locale:l==='tr'?'tr':'en',conversationId:no,price:fy,paidPrice:fy,currency:'TRY',basketId:no,paymentGroup:'PRODUCT',
   callbackUrl:u.origin+'/odeme/sonuc?no='+encodeURIComponent(no)+'&l='+l,
-  buyer:{id:no,name:ad.join(' ')||n,surname:soy,...(ph.length>7?{gsmNumber:ph[0]==='+'?ph:'+'+ph}:{}),email:em,identityNumber:'11111111111',registrationAddress:c,ip:req.headers.get('CF-Connecting-IP')||'85.34.78.112',city:c,country:c},
+  buyer:{id:no,name:ad.join(' ')||an,surname:soy,...(ph.length>7?{gsmNumber:ph[0]==='+'?ph:'+'+ph}:{}),email:em,identityNumber:'11111111111',registrationAddress:c,ip:req.headers.get('CF-Connecting-IP')||'85.34.78.112',city:c,country:c},
   shippingAddress:adr,billingAddress:adr,
   basketItems:[{id:no,name:'Toptan çocuk giyim siparişi '+no,category1:'Çocuk giyim',itemType:'PHYSICAL',price:fy}]});
  if(j.status!=='success'||!j.paymentPageUrl)return js({err:'iyzico',m:kis(j.errorMessage,200),k:kis(j.errorCode,20)},502);
