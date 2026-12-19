@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Papağan Kids · Vitrin (örnek)</title>
+<link rel="icon" type="image/png" href="favicon-32.png">
+<style>
+:root{--zemin:#f3ece2;--duvar:#efe6d8;--yazi:#2b211b;--soluk:#8a7a6c;--pirinc1:#f4dca0;--pirinc2:#b98a3e;--pirinc3:#6e4f1d;--turuncu:#ea6a12}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--zemin);color:var(--yazi);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;overflow-x:hidden;background:
+ radial-gradient(ellipse 90% 60% at 50% 38%,#fbf7f1 0%,rgba(251,247,241,0) 70%),
+ linear-gradient(#f6f0e7 0%,var(--duvar) 62%,#e4d8c6 62.2%,#ddd0bc 100%)}
+header{text-align:center;padding:28px 16px 4px;position:relative}
+.ust{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}
+.ust img{width:42px;height:42px;object-fit:contain}
+.ust a{font-size:.8rem;font-weight:700;color:var(--yazi);text-decoration:none;background:rgba(255,255,255,.75);border:1px solid #e2d6c6;border-radius:999px;padding:7px 13px}
+h1{font-family:"Playfair Display",Didot,"Bodoni 72",Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(2.6rem,11vw,5.6rem);letter-spacing:-.02em;line-height:1;margin:34px 0 6px}
+.alt{font-family:Georgia,serif;font-style:italic;color:var(--soluk);font-size:clamp(1rem,3.6vw,1.25rem);margin:0}
+.raf{position:relative;margin-top:26px}
+/* pirinç askı borusu */
+.boru{position:absolute;left:0;right:0;top:20px;height:12px;border-radius:6px;z-index:3;
+ background:linear-gradient(var(--pirinc1) 0%,#e9c477 30%,var(--pirinc2) 60%,var(--pirinc3) 100%);
+ box-shadow:0 6px 10px -4px rgba(60,40,10,.45)}
+.boru:before,.boru:after{content:"";position:absolute;top:-6px;width:14px;height:24px;border-radius:4px;background:linear-gradient(90deg,var(--pirinc3),var(--pirinc1) 45%,var(--pirinc2))}
+.boru:before{left:6px}.boru:after{right:6px}
+.iz{display:flex;gap:clamp(6px,2vw,22px);overflow-x:auto;scroll-snap-type:x mandatory;padding:0 calc(50vw - var(--g)/2) 40px;scrollbar-width:none;perspective:1100px;--g:min(58vw,250px);position:relative;z-index:4}
+.iz::-webkit-scrollbar{display:none}
+.as{flex:0 0 var(--g);scroll-snap-align:center;position:relative;transform-style:preserve-3d;transition:transform .35s ease,opacity .35s ease;cursor:pointer}
+.sal{transform-origin:50% 26px;animation:sallan 6s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes sallan{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+.as.it .sal{animation:it 1.3s cubic-bezier(.3,1.6,.4,1)}
+@keyframes it{0%{transform:rotate(0)}20%{transform:rotate(7deg)}45%{transform:rotate(-5deg)}70%{transform:rotate(2.5deg)}100%{transform:rotate(0)}}
+.aski{display:block;width:100%;height:auto;position:relative;z-index:2;filter:drop-shadow(0 3px 2px rgba(50,30,10,.35))}
+.foto{margin:-14% 7% 0;aspect-ratio:3/4;border-radius:46% 46% 14px 14px / 16% 16% 14px 14px;overflow:hidden;background:#e8dccb;position:relative;z-index:1;
+ box-shadow:0 18px 26px -12px rgba(50,30,10,.45),0 2px 0 rgba(255,255,255,.6) inset}
+.foto img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .4s}
+.foto img.y{opacity:0}
+/* fiyat etiketi */
+.etk{position:absolute;right:2%;top:30%;z-index:3;transform-origin:50% 0;animation:etk 4s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes etk{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(4deg)}}
+.etk:before{content:"";position:absolute;left:50%;top:-22px;width:1px;height:24px;background:#9c8a76}
+.etk div{background:#fffaf1;border:1px solid #e0d2bd;border-radius:6px 6px 8px 8px;padding:8px 9px 7px;min-width:64px;text-align:center;box-shadow:0 6px 10px -6px rgba(0,0,0,.35);position:relative}
+.etk div:before{content:"";position:absolute;top:4px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--zemin);box-shadow:inset 0 1px 1px rgba(0,0,0,.25)}
+.etk b{display:block;font-size:.95rem;margin-top:6px}
+.etk small{display:block;font-size:.62rem;color:var(--soluk);letter-spacing:.04em;white-space:nowrap}
+.ad{text-align:center;margin-top:12px;font-weight:700;font-size:.92rem;opacity:0;transition:opacity .3s}
+.ad small{display:block;font-weight:500;color:var(--soluk);font-size:.78rem;margin-top:2px}
+.as.on .ad{opacity:1}
+.yeni{position:absolute;left:12%;top:24%;z-index:3;background:var(--turuncu);color:#fff;font-size:.62rem;font-weight:800;letter-spacing:.06em;padding:4px 8px;border-radius:999px;box-shadow:0 3px 8px -3px rgba(234,106,18,.7)}
+.golge{position:absolute;left:8%;right:8%;bottom:4px;height:18px;border-radius:50%;background:radial-gradient(rgba(60,40,15,.28),rgba(60,40,15,0) 70%);z-index:0}
+nav{display:flex;justify-content:center;margin:6px 0 0}
+nav div{display:flex;gap:4px;background:rgba(255,255,255,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #e2d6c6;border-radius:999px;padding:5px;box-shadow:0 8px 20px -12px rgba(0,0,0,.35)}
+nav button{border:0;background:none;font:inherit;font-size:.86rem;font-weight:700;color:var(--yazi);padding:9px 16px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--yazi);color:#fff}
+.ok{display:flex;justify-content:center;gap:10px;margin:18px 0 6px}
+.ok button{width:44px;height:44px;border-radius:50%;border:1px solid #dccdb8;background:#fffaf2;font-size:1.1rem;cursor:pointer;color:var(--yazi)}
+.dip{text-align:center;padding:18px 16px 34px}
+.dip a{display:inline-block;background:var(--turuncu);color:#fff;text-decoration:none;font-weight:800;padding:14px 22px;border-radius:14px;box-shadow:0 10px 20px -10px rgba(234,106,18,.8)}
+.dip p{color:var(--soluk);font-size:.8rem;margin:12px 0 0}
+.yuk{text-align:center;color:var(--soluk);padding:80px 0}
+@media (prefers-reduced-motion:reduce){.sal,.etk{animation:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="ust"><img src="img/maskot-govde.webp" alt=""><a href="/">← Kataloğa dön</a></div>
+ <h1>Papağan Kids</h1>
+ <p class="alt">Her model, toptan.</p>
+</header>
+<div class="raf">
+ <div class="boru"></div>
+ <div class="iz" id="iz"><div class="yuk">Askılar hazırlanıyor…</div></div>
+</div>
+<div class="ok"><button id="sol" aria-label="Önceki">‹</button><button id="sag" aria-label="Sonraki">›</button></div>
+<nav><div id="kat"></div></nav>
+<div class="dip"><a href="/">Tüm kataloğu gör</a><p>Bir modele dokunun, ayrıntısı açılsın. Kaydırarak askıları gezin.</p></div>
+<script>
+(function(){
+var API='https://weathered-sunset-dfc2.papagankids-store.workers.dev';
+var ASKI='<svg class="aski" viewBox="0 0 200 92" aria-hidden="true"><defs><linearGradient id="ah" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c58d55"/><stop offset=".5" stop-color="#9a6332"/><stop offset="1" stop-color="#6e4220"/></linearGradient><linearGradient id="kc" x1="0" x2="1"><stop offset="0" stop-color="#7b5a22"/><stop offset=".5" stop-color="#f1d79a"/><stop offset="1" stop-color="#8a6526"/></linearGradient></defs>'
+ +'<path d="M100 40 V30 C100 24 108 22 108 14 C108 6 100 2 94 4 C88 6 87 12 90 15" fill="none" stroke="url(#kc)" stroke-width="4" stroke-linecap="round"/>'
+ +'<path d="M100 38 C86 40 28 64 10 74 C4 78 6 86 14 86 H186 C194 86 196 78 190 74 C172 64 114 40 100 38 Z" fill="url(#ah)"/>'
+ +'<path d="M24 80 H176" stroke="rgba(255,235,200,.35)" stroke-width="2" stroke-linecap="round"/></svg>';
+var KAT=[['','Tümü'],['kiz','Kız'],['erkek','Erkek'],['unisex','Unisex']];
+var P=[],sec='',iz=document.getElementById('iz');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function foto(u){return /^\/img\//.test(u)?'/pimg/'+u.slice(5):u}
+function fiyat(n){return (Math.round(n*100)/100).toLocaleString('tr-TR')+' $'}
+function ciz(){
+ var L=P.filter(function(p){return !sec||p.gender===sec||(sec!=='unisex'&&p.gender==='unisex')});
+ iz.innerHTML=L.map(function(p,i){var f=(p.imgs||[])[0];
+  return '<div class="as" data-k="'+esc(String(p.code||p.name).replace(/\s+/g,'').toLowerCase())+'" style="--d:-'+(i*0.7%6).toFixed(1)+'s">'
+  +'<div class="sal">'+ASKI+(p.isNew?'<span class="yeni">YENİ</span>':'')
+  +'<div class="foto">'+(f?'<img class="y" loading="'+(i<4?'eager':'lazy')+'" src="'+esc(foto(f))+'" alt="'+esc(p.code)+'" onload="this.classList.remove(\'y\')">':'')+'</div>'
+  +'<div class="etk"><div><small>'+esc(p.code)+'</small><b>'+fiyat(p.price)+'</b></div></div></div>'
+  +'<div class="ad">'+esc((p.items||[]).join(' · ')||p.name)+'<small>'+esc((p.sizes||[]).length?(p.sizes[0]+' / '+p.sizes[p.sizes.length-1]+' yaş'):'')+' · '+esc(p.pack||'')+' adet/paket</small></div>'
+  +'<div class="golge"></div></div>'}).join('')||'<div class="yuk">Bu bölümde model yok.</div>';
+ iz.scrollLeft=0;derin()}
+/* kaydırınca: ortadaki askı öne gelir, yanlardakiler döner; hızlı kaydırınca askılar sallanır */
+var sonX=0,hiz=0,rf=0;
+function derin(){rf=0;var r=iz.getBoundingClientRect(),m=r.left+r.width/2,A=iz.children,en=null,ed=1e9;
+ hiz=hiz*0.85+(iz.scrollLeft-sonX)*0.15;sonX=iz.scrollLeft;var egim=Math.max(-14,Math.min(14,-hiz*0.6));
+ for(var i=0;i<A.length;i++){var a=A[i];if(!a.classList.contains('as'))continue;var b=a.getBoundingClientRect(),d=(b.left+b.width/2-m)/r.width;
+  var ad=Math.abs(d);if(ad<ed){ed=ad;en=a}
+  a.style.transform='translateZ('+(-ad*260).toFixed(0)+'px) rotateY('+(-d*38).toFixed(1)+'deg) rotateZ('+egim.toFixed(1)+'deg)';
+  a.style.opacity=(1-Math.min(.55,ad*.7)).toFixed(2)}
+ for(i=0;i<A.length;i++)A[i].classList.toggle('on',A[i]===en);
+ if(Math.abs(hiz)>.3)rf=requestAnimationFrame(derin)}
+iz.addEventListener('scroll',function(){if(!rf)rf=requestAnimationFrame(derin)},{passive:true});
+addEventListener('resize',derin);
+iz.addEventListener('click',function(e){var a=e.target.closest('.as');if(!a)return;
+ if(!a.classList.contains('on')){a.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});return}
+ a.classList.remove('it');void a.offsetWidth;a.classList.add('it');
+ setTimeout(function(){location.href='/#m='+encodeURIComponent(a.dataset.k)},650)});
+function kay(y){var a=iz.querySelector('.as.on');var b=a&&(y>0?a.nextElementSibling:a.previousElementSibling);if(b)b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
+document.getElementById('sol').onclick=function(){kay(-1)};document.getElementById('sag').onclick=function(){kay(1)};
+function katCiz(){var var_=KAT.filter(function(k){return !k[0]||P.some(function(p){return p.gender===k[0]})});
+ document.getElementById('kat').innerHTML=var_.map(function(k){return '<button data-g="'+k[0]+'" class="'+(k[0]===sec?'on':'')+'">'+k[1]+'</button>'}).join('')}
+document.getElementById('kat').onclick=function(e){var b=e.target.closest('button');if(!b)return;sec=b.dataset.g;katCiz();ciz()};
+fetch(API+'/api/products',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+ P=(j.products||[]).filter(function(p){return (p.imgs||[]).length}).sort(function(a,b){return (a.ord||0)-(b.ord||0)});katCiz();ciz()})
+ .catch(function(){iz.innerHTML='<div class="yuk">Modeller yüklenemedi. Sayfayı yenileyin.</div>'});
+})();
+</script>
+</body>
+</html>
