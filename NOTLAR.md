@@ -17,7 +17,9 @@ Yapılanlar:
 - 4 dilde tanıtım paylaşımı yayınlandı (20.12).
 - 21.12 saat 09:00 (TR): uygulamayı telefona ekleme paylaşımı planlandı.
 - 21–27.12 her akşam saat 19:00 (TR) ürün paylaşımı planlandı: B 0143, K 027, B 0142, K012, 415, B 0117, T 384. Model biterse ya da fiyatı değişirse ilgili paylaşım iptal edilmeli.
+- 28.12–4.1 arası kalan 8 model de planlandı (B 0120, 412, B0119, T 433, 2029, T400, B0118, B0113). 1.1 saat 10:00 (TR) yeni yıl kutlaması.
 - Kapak fotoğrafı hazırlandı (1640×624) ve kullanıcıya gönderildi.
+- Kullanıcı Facebook işlerini arka planda yapmamı, bildirmeme gerek olmadığını söyledi. Haftalık görev kuruldu: "Papağan Facebook haftalık plan" (trig_0136wGbyxRNCiEM5NnfP1AEy), her pazar 21:13 (TR). Ürün listesine göre planı günceller, 14 gün ileriyi doldurur, yorumları yanıtlar.
 
 Kullanıcının yapacakları (Facebook'ta Sayfayı düzenle):
 1. Kapak fotoğrafını yükle.
