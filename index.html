@@ -570,8 +570,8 @@ function fillSel(force){var sig=LANG+'|',ages={},types={};
 function card(p){
  var ph=p.imgs&&p.imgs.length?'<div class="ph sc">'+p.imgs.map(function(u){return '<img src="'+esc(u)+'" decoding="async" onload="phr(this)" alt="'+esc(p.name)+'" onerror="this.style.display=\'none\';this.parentNode.setAttribute(\'data-err\',1)">'}).join('')+(p.video?'<video src="'+esc((typeof API!=='undefined'&&API?API:'')+p.video)+'#t=0.1" muted playsinline loop preload="metadata"></video><span class="vb">🎥</span>':'')+(isNewP(p)?'<span class="new">'+T('isnew')+'</span>':'')+stkHtml(p)+collBadge(p)+'</div>':'<div class="ph"><b>'+esc(p.code)+'</b>'+(isNewP(p)?'<span class="new">'+T('isnew')+'</span>':'')+'</div>';
  return '<article class="card'+(p.stock==='out'?' soldout':'')+'" data-pid="'+p.id+'">'+ph+'<div class="body"><div class="code">'+T('codel')+' '+esc(p.code)+(gnd(p)?' · '+GL[gnd(p)]:'')+(p.tag?' · '+esc(p.tag):'')+'</div><h3 dir="auto">'+esc(p.name)+'</h3>'+
- '<div class="pr"><div><span>'+T('unitp')+'</span><span><b>'+pw(p.price)+'</b> <em>≈ '+tl(cp(p.price))+' ₺</em></span></div>'+
- '<div><span>'+T('packp',[pk(p)])+'</span><span><b>'+pw(p.price*pk(p))+'</b> <em>≈ '+tl(cp(p.price*pk(p)))+' ₺</em></span></div></div>'+
+ '<div class="pr"><div><span>'+T('unitp')+'</span><span><b>'+pw(p.price)+'</b> <em>≈ '+tl(cp(p.price))+' ₺'+(window.lcur?lcur(cp(p.price)):'')+'</em></span></div>'+
+ '<div><span>'+T('packp',[pk(p)])+'</span><span><b>'+pw(p.price*pk(p))+'</b> <em>≈ '+tl(cp(p.price*pk(p)))+' ₺'+(window.lcur?lcur(cp(p.price*pk(p))):'')+'</em></span></div></div>'+
  colHtml(p)+dtagHtml(p)+'<div class="meta">'+ageLine(p)+'</div>'+(p.fabric?'<div class="fab">🧵 '+T('fabl')+': '+esc(p.fabric)+'</div>':'')+
  '<div class="sizes">'+p.sizes.map(function(s){return '<i>'+esc(s)+'</i>'}).join('')+'</div>'+
  '<details><summary>'+T('parts')+'</summary><ul>'+p.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul></details>'+
@@ -611,7 +611,7 @@ function upd(){if(window.PLOADED)Object.keys(cart).forEach(function(id){if(!cpar
  if(n){t+='\nAra toplam: '+n2(sum)+' $';if(pc)t+='\nİndirim (%'+pc+'): -'+n2(dv)+' $';t+='\nTOPLAM: '+n2(net)+' $'}
  var os=$('osum');if(os)os.innerHTML=n?'<div class="osb">'+esc(T('osum',[n,pcs]))+'</div>':'';$('bar').style.display=n?'block':'none';document.body.classList.toggle('hasbar',!!n);try{repRender(n)}catch(e){}$('open').textContent=T('openb',[n]);
  $('lines').innerHTML=h||'<p class="meta">'+T('empty')+'</p>';var nx=TIERS.filter(function(t){return n<t.min&&t.pct>(CUST?CUST.pct:0)}).sort(function(a,b){return a.min-b.min})[0];
- $('tot').innerHTML=n?(pc?'<small style="display:block;font-weight:400">'+T('subt')+': '+n2(sum)+' $ · '+T('disc',[pc])+': −'+n2(dv)+' $</small>':'')+T('total')+': '+n2(net)+' $ ≈ '+tl(net)+' ₺'+progHtml(n,nx,pc)+minHtml(n):'';
+ $('tot').innerHTML=n?(pc?'<small style="display:block;font-weight:400">'+T('subt')+': '+n2(sum)+' $ · '+T('disc',[pc])+': −'+n2(dv)+' $</small>':'')+T('total')+': '+n2(net)+' $ ≈ '+tl(net)+' ₺'+(window.lcur?lcur(net):'')+progHtml(n,nx,pc)+minHtml(n):'';
  var im=[],lk='';cartImgs().forEach(function(x){im.push(x.u);lk+='\n'+x.code+(x.i>=0?' (Foto '+(x.i+1)+')':'')+': '+new URL(x.u,location.href).href});
  SEND={t:t,im:im.slice(0,10)};prefetch(SEND.im);
  $('send').href=waUrl(lk?t+'\n\nGörseller:'+lk:t);if(!n)$('sheet').classList.remove('on');try{localStorage.setItem('pkw_cart',JSON.stringify(cart))}catch(e){}}
@@ -634,7 +634,7 @@ liveRates();
 function liveRates(){
  fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json()}).then(function(j){
   var x=j&&j.rates;if(!x||!x.TRY||!x.EUR)return;
-  D.rates.usd=x.TRY;D.rates.eur=x.TRY/x.EUR;
+  window.FX=x;D.rates.usd=x.TRY;D.rates.eur=x.TRY/x.EUR;
   if(x.XAU){D.rates.ons=1/x.XAU;D.rates.gold=D.rates.ons*x.TRY/31.1035}
   D.rates.date=new Date().toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'})+' ('+T('live')+')';all()}).catch(function(){})}
 /* foto galeri */
@@ -1430,7 +1430,7 @@ function cartStat(){var n=0,pcs=0,sum=0;Object.keys(cart).map(cparse).filter(Boo
 function addQty(p,q){if(!inStock(p)){bot(esc(T('as_outx',[p.code])));return false}cart[p.id]=Math.min(999,(cart[p.id]||0)+q);upd();return true}
 function doOrder(pre){var s=cartStat();if(!s.n){bot((pre?pre+'\n':'')+esc(T('as_ord_empty')));return}
  var h=(pre?pre+'\n':'')+'<b>'+esc(T('as_sum'))+'</b><table class="astb"><tr><td>'+esc(T('as_l_packs',[s.n,s.pcs]))+'</td><td></td></tr><tr><td>'+esc(T('as_l_sub'))+'</td><td>'+n2(s.sum)+' $</td></tr>'+
-  (s.pc?'<tr><td>'+esc(T('as_l_disc',[s.pc]))+'</td><td>-'+n2(s.sum-s.net)+' $</td></tr>':'')+'<tr><td>'+esc(T('as_l_tot'))+'</td><td>'+n2(s.net)+' $ <small style="font-weight:400">≈ '+tl(s.net)+' ₺</small></td></tr></table>';
+  (s.pc?'<tr><td>'+esc(T('as_l_disc',[s.pc]))+'</td><td>-'+n2(s.sum-s.net)+' $</td></tr>':'')+'<tr><td>'+esc(T('as_l_tot'))+'</td><td>'+n2(s.net)+' $ <small style="font-weight:400">≈ '+tl(s.net)+' ₺'+(window.lcur?lcur(s.net):'')+'</small></td></tr></table>';
  var nx=TIERS.filter(function(t){return s.n<t.min&&t.pct>s.pc}).sort(function(a,b){return a.min-b.min})[0];if(nx)h+='🎁 '+esc(T('as_next',[nx.min-s.n,nx.pct]))+'\n';
  var mn=minNeed();if(mn&&s.n<mn)h+='⚠️ '+esc(T('as_min',[mn,mn-s.n]))+'\n';
  h+=esc(T('as_ship'));
@@ -1571,5 +1571,70 @@ if(typeof card==='function'){var _cd=card;card=function(p){var h=_cd(p);var r='<
 })();
 </script>
 <!-- ASISTAN:BITIR -->
+<!-- PARA:BASLA -->
+<style>
+.rc.rcx{font-family:inherit;color:var(--text);cursor:pointer;text-align:start}
+.rc.rcx b{color:var(--accent)}
+.curl{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:55vh;overflow:auto}
+.curl button{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-family:inherit;font-size:.95rem;cursor:pointer;text-align:start}
+.curl button.on{border-color:var(--accent);background:var(--chip)}
+.curl button span{color:var(--muted);font-size:.85rem;white-space:nowrap}
+</style>
+<script>
+/* ===== v12: yerel para birimi =====
+   Fiyatlar dolar kalır, TL karşılığı da gösterilir; yanına telefonun bölge ayarına göre (değiştirilebilir)
+   yaklaşık yerel para karşılığı eklenir. Kurlar open.er-api.com'dan (liveRates) gelir. WhatsApp mesajı dolar kalır. */
+(function(){
+function D5(a){return {tr:a[0],en:a[1],ru:a[2],ar:a[3],fr:a[4]}}
+var TX={
+cur_pick:['Para birimi','Currency','Валюта','العملة','Devise'],
+cur_title:['Fiyatları hangi para biriminde de görmek istersiniz?','Also show prices in which currency?','В какой валюте ещё показывать цены?','بأي عملة تريد عرض الأسعار أيضًا؟','Afficher aussi les prix dans quelle devise ?'],
+cur_none:['Yalnızca dolar ve TL','Only dollars and TL','Только доллары и лиры','الدولار والليرة فقط','Seulement dollars et TL'],
+cur_search:['Para birimi ara (örn. ruble, EUR)','Search currency (e.g. euro, RUB)','Поиск валюты (напр. рубль, EUR)','ابحث عن عملة (مثل الريال، SAR)','Rechercher une devise (ex. euro, RUB)'],
+cur_note:['Yerel fiyatlar günlük kura göre yaklaşıktır; sipariş dolar üzerinden verilir.','Local prices are approximate, based on the daily rate; orders are placed in dollars.','Цены в местной валюте приблизительны (по дневному курсу); заказ оформляется в долларах.','الأسعار بالعملة المحلية تقريبية حسب سعر الصرف اليومي؛ يتم الطلب بالدولار.','Les prix en devise locale sont approximatifs (taux du jour) ; la commande se fait en dollars.']
+};
+var K;for(K in TX)TX[K]=D5(TX[K]);Object.assign(I18N,TX);
+
+/* ülke -> para birimi */
+var EUR='AT BE CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES HR BG AD MC SM VA ME XK';
+var CC={GB:'GBP',CH:'CHF',LI:'CHF',NO:'NOK',SE:'SEK',DK:'DKK',PL:'PLN',CZ:'CZK',HU:'HUF',RO:'RON',RS:'RSD',BA:'BAM',MK:'MKD',AL:'ALL',MD:'MDL',UA:'UAH',BY:'BYN',RU:'RUB',
+GE:'GEL',AM:'AMD',AZ:'AZN',KZ:'KZT',UZ:'UZS',KG:'KGS',TJ:'TJS',TM:'TMT',IR:'IRR',IQ:'IQD',SY:'SYP',LB:'LBP',JO:'JOD',IL:'ILS',PS:'ILS',SA:'SAR',AE:'AED',QA:'QAR',KW:'KWD',BH:'BHD',OM:'OMR',YE:'YER',
+EG:'EGP',LY:'LYD',TN:'TND',DZ:'DZD',MA:'MAD',SD:'SDG',NG:'NGN',KE:'KES',ET:'ETB',GH:'GHS',ZA:'ZAR',SN:'XOF',CI:'XOF',ML:'XOF',BF:'XOF',NE:'XOF',CM:'XAF',GA:'XAF',TD:'XAF',TZ:'TZS',UG:'UGX',SO:'SOS',DJ:'DJF',MR:'MRU',
+AF:'AFN',PK:'PKR',IN:'INR',BD:'BDT',LK:'LKR',NP:'NPR',CN:'CNY',HK:'HKD',TW:'TWD',JP:'JPY',KR:'KRW',MN:'MNT',ID:'IDR',MY:'MYR',SG:'SGD',TH:'THB',VN:'VND',PH:'PHP',AU:'AUD',NZ:'NZD',
+CA:'CAD',US:'USD',MX:'MXN',BR:'BRL',AR:'ARS',CL:'CLP',CO:'COP',PE:'PEN',TR:'TRY'};
+EUR.split(' ').forEach(function(c){CC[c]='EUR'});
+/* bölgesi yazmayan telefonlar için saat dilimi -> ülke */
+var TZ={'Europe/Istanbul':'TR','Europe/Moscow':'RU','Asia/Baghdad':'IQ','Asia/Riyadh':'SA','Asia/Dubai':'AE','Asia/Baku':'AZ','Asia/Tbilisi':'GE','Asia/Almaty':'KZ','Asia/Qostanay':'KZ','Asia/Tashkent':'UZ','Asia/Samarkand':'UZ','Asia/Bishkek':'KG','Asia/Damascus':'SY','Africa/Tripoli':'LY','Africa/Cairo':'EG',
+'Europe/Berlin':'DE','Europe/London':'GB','Europe/Paris':'FR','Europe/Amsterdam':'NL','Europe/Brussels':'BE','Europe/Vienna':'AT','Europe/Rome':'IT','Europe/Madrid':'ES','Europe/Athens':'GR','Europe/Sofia':'BG','Europe/Bucharest':'RO','Europe/Kiev':'UA','Europe/Kyiv':'UA','Europe/Minsk':'BY','Europe/Chisinau':'MD','Asia/Yerevan':'AM',
+'Asia/Tehran':'IR','Asia/Beirut':'LB','Asia/Amman':'JO','Asia/Kuwait':'KW','Asia/Qatar':'QA','Asia/Bahrain':'BH','Asia/Muscat':'OM','Africa/Algiers':'DZ','Africa/Tunis':'TN','Africa/Casablanca':'MA','Africa/Khartoum':'SD','Asia/Kabul':'AF','Asia/Karachi':'PK','Europe/Belgrade':'RS','Europe/Sarajevo':'BA','Europe/Skopje':'MK','Europe/Tirane':'AL','Europe/Warsaw':'PL','Europe/Stockholm':'SE'};
+function country(){var L=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']);
+ for(var i=0;i<L.length;i++){var m=/^[a-z]{2,3}[-_](?:[A-Za-z]{4}[-_])?([A-Za-z]{2})\b/.exec(String(L[i]));if(m)return m[1].toUpperCase()}
+ try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone;if(TZ[z])return TZ[z]}catch(e){}return ''}
+function saved(){try{return localStorage.getItem('pkw_cur')}catch(e){return null}}
+var CUR=(function(){var s=saved();if(s)return s==='-'?'':s;return CC[country()]||''})();
+function fx(){return window.FX&&CUR&&window.FX[CUR]>0?window.FX[CUR]:0}
+function fmt(v,cur){var d=v>=100?0:2;try{return new Intl.NumberFormat(LOC(),{style:'currency',currency:cur,currencyDisplay:'narrowSymbol',minimumFractionDigits:0,maximumFractionDigits:d}).format(v)}catch(e){return (Math.round(v*100)/100).toLocaleString(LOC())+' '+cur}}
+/* fiyat satırlarında "≈ 511 ₺" yanına eklenen kısım: " / 920 ₽" */
+window.lcur=function(usd){if(CUR==='USD'||CUR==='TRY')return '';var r=fx();if(!r||!(usd>0))return '';return ' / '+fmt(usd*r,CUR)};
+function curName(c){try{return new Intl.DisplayNames([LANG],{type:'currency'}).of(c)||c}catch(e){return c}}
+/* kurlar şeridine para birimi kartı */
+if(typeof renderRates==='function'){var _rr=renderRates;renderRates=function(){_rr.apply(this,arguments);var el=document.getElementById('rates');if(!el)return;
+ var r=fx(),h='<button type="button" class="rc rcx" data-curpick="1"><span>💱 '+esc(T('cur_pick'))+'</span><b>'+(r&&CUR!=='USD'&&CUR!=='TRY'?'1 $ = '+esc(fmt(r,CUR)):esc(CUR&&CUR!=='USD'&&CUR!=='TRY'?CUR:'$ · ₺'))+' ▾</b></button>';
+ el.insertAdjacentHTML('beforeend',h)};try{renderRates()}catch(e){}}
+var POP=['EUR','RUB','IQD','SAR','AED','AZN','GEL','KZT','UZS','SYP','LYD','EGP','GBP','KWD','QAR','JOD','DZD','MAD','UAH','IRR'];
+function pick(){var av=Object.keys(window.FX||{}).filter(function(c){return /^[A-Z]{3}$/.test(c)&&c!=='USD'&&c!=='TRY'}),
+ L=(CUR&&CUR!=='USD'&&CUR!=='TRY'?[CUR]:[]).concat(POP.filter(function(c){return c!==CUR&&av.indexOf(c)>-1})),rest=av.filter(function(c){return L.indexOf(c)<0}).sort();
+ if(!av.length)L=POP.slice();L=L.concat(rest);
+ function row(c){var r=window.FX&&window.FX[c];return '<button type="button" data-cur="'+c+'"'+(c===CUR?' class="on"':'')+'><b>'+esc(curName(c))+' ('+c+')</b><span>'+(r?'1 $ = '+esc(fmt(r,c)):'')+'</span></button>'}
+ function html(q){q=fold(q||'');return '<button type="button" data-cur="-"'+(!CUR||CUR==='USD'||CUR==='TRY'?' class="on"':'')+'><b>'+esc(T('cur_none'))+'</b><span>$ · ₺</span></button>'+
+  L.filter(function(c){return !q||fold(c+' '+curName(c)).indexOf(q)>-1}).map(row).join('')}
+ fsheet(T('cur_title'),'<input id="cus" type="search" autocomplete="off" placeholder="'+esc(T('cur_search'))+'" style="width:100%;padding:13px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1rem"><p class="meta" style="margin:8px 0 0">'+esc(T('cur_note'))+'</p><div class="curl" id="cul">'+html('')+'</div>');
+ $('cus').oninput=function(){$('cul').innerHTML=html(this.value)};
+ $('cul').onclick=function(e){var b=e.target.closest('button[data-cur]');if(!b)return;var c=b.getAttribute('data-cur');CUR=c==='-'?'':c;try{localStorage.setItem('pkw_cur',c)}catch(x){}
+  $('fsheet').classList.remove('on');all()}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-curpick]');if(b)pick()});
+})();
+</script>
+<!-- PARA:BITIR -->
 </body>
 </html>
