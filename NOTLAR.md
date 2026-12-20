@@ -1,0 +1,37 @@
+# Papağan Kids – Yapılacaklar ve notlar (20 Aralık 2026)
+
+## Site (papagankids.com)
+- Yayındaki site = `main` dalı. `main`'e kaydedilen her değişiklik Cloudflare'de kendiliğinden yayına çıkar.
+- Bu dal (`claude/wonderful-fermat-0f9qfo`) 12 Aralık'taki eski sürümün üstüne kurulu. **Olduğu gibi yayına alınmaz**, yoksa iyzico, maskot, sesler, afiş ve kurumsal sayfalar silinir. Burada yalnızca arşiv olarak duruyor.
+- Karar bekleyen: güncel `main`'in üstüne hangisi eklensin?
+  - (a) Yapay zekâ sohbet asistanı. Ayrı robot olmayacak, papağan maskotuna dokununca açılacak. Ücretsiz Cloudflare Workers AI sunucusunun (`ai-worker/`) kurulması gerekiyor, bunun için Cloudflare API anahtarı lazım.
+  - (b) Fiyatların yanında yaklaşık yerel para karşılığı. Kur kutuları gizli kalacak.
+  - (c) Hiçbiri. Son cevap "Ç" oldu (c olarak anlaşıldı), ama sonra "güncel siteye nasıl ekleriz" diye soruldu. Yarın netleştirilecek.
+- İş akışı: güncel `main`'i temel al → özelliği ekle → 5 dilde, telefon ve bilgisayarda test et → önizleme gönder → onay gelirse `main`'e kaydet.
+- iyzico güvenlik anahtarı yenilendi. Cloudflare'deki `IYZICO_SECRET_KEY` değerinin yeni anahtarla aynı olduğu bir deneme ödemesiyle kontrol edilmeli.
+- App Store'da uygulama yok. Site, "Ana Ekrana Ekle" ile kurulan bir web uygulaması. App Store için Apple geliştirici hesabı gerekir (yıllık 99 dolar) ve Apple'ın incelemesinden geçmek gerekir. Ayrıca konuşulacak.
+
+## Facebook sayfası (KİDS WEAR, 4 takipçi)
+Yapılanlar:
+- Facebook'un kendiliğinden oluşturduğu "YES boutique" paylaşımı silindi.
+- 4 dilde tanıtım paylaşımı yayınlandı (20.12).
+- 21.12 saat 09:00 (TR): uygulamayı telefona ekleme paylaşımı planlandı.
+- 21–27.12 her akşam saat 19:00 (TR) ürün paylaşımı planlandı: B 0143, K 027, B 0142, K012, 415, B 0117, T 384. Model biterse ya da fiyatı değişirse ilgili paylaşım iptal edilmeli.
+- Kapak fotoğrafı hazırlandı (1640×624) ve kullanıcıya gönderildi.
+
+Kullanıcının yapacakları (Facebook'ta Sayfayı düzenle):
+1. Kapak fotoğrafını yükle.
+2. Ad: `Papağan Kids Wear – Toptan Çocuk Giyim`
+3. Tanıtım: `Türkiye'den toptan çocuk giyim 👕 0-16 yaş · Seri satış · Dünyaya gönderim · papagankids.com`
+4. Web sitesi: `https://www.papagankids.com`
+5. Düğme: WhatsApp gönder, +90 532 485 16 05
+6. Tanıtım paylaşımını sabitle.
+
+Kısıtlar:
+- Windsor.ai bağlantısı sayfa ayarlarını değiştiremez ve Messenger mesajlarını okuyamaz.
+- Eski paylaşımların yazısı değiştirilemez.
+- Deneme sürümü yalnızca son 30 günün verilerini okur.
+- Bilgisayar bu oturuma bağlanırsa sayfa ayarları ekrandan yapılabilir.
+
+## Ortam
+- "Papağan Kids" ortamına `www.papagankids.com` ve ürün sunucusu (`weathered-sunset-dfc2…`) adresleri eklendi.
