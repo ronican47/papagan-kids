@@ -37,3 +37,8 @@ Kısıtlar:
 
 ## Ortam
 - "Papağan Kids" ortamına `www.papagankids.com` ve ürün sunucusu (`weathered-sunset-dfc2…`) adresleri eklendi.
+
+## Ticimax – alan adı transferi (23.12)
+- 12.12: Ticimax'a (info@ticimax.com) e-postayla papagankids.com için EPP kodu ve transfer kilidinin kaldırılması istendi. E-postaya cevap gelmedi.
+- İadeli taahhütlü mektup gönderildi. PTT alma haberi kartı geldi: gönderi no RR05314605227 (son rakamlar silik), Ticimax Bilişim Teknolojileri A.Ş., Ataşehir, teslim tarihi 18.12.2026. Kartın aslı saklanmalı.
+- Yapılacak: Ticimax'a hatırlatma maili, Gmail'de taslak olarak. Mektubun teslim tarihi ve gönderi numarası belirtilecek, EPP kodu ve kilidin kaldırılması yeniden istenecek. Kullanıcı kontrol edip kendisi gönderecek.
