@@ -54,3 +54,9 @@ Kısıtlar:
 - Ayar /api/cfg içinde tatil ve about.tatil olarak saklanır; panel kaydettikten sonra doğrular. API sunucusunun bu alanı sakladığı henüz gerçek hesapla denenmedi.
 - Ana Ekrana Ekle uygulamasında da geçerli. App Store uygulaması siteyi içinde açtığı için orada da geçerli (kullanıcı teyit etti).
 - Bekleyen (kullanıcı "şu an için kalsın" dedi): App Store uygulama logosu/ekran görüntüleri değişikliği. Yeni sürüm + Apple incelemesi gerekir; uygulamayı kimin yaptığı (firma/Ticimax?) henüz bilinmiyor. Hazırlanabilir: 1024x1024 PNG simge, tanıtım görselleri.
+
+## 26.12.2026 – Ticimax / alan adı durumu (RDAP ile kontrol edildi)
+- papagankids.com: kayıt firması Namecheap, kayıt 06.07.2026, bitiş 06.07.2028. Durum: client transfer prohibited (transfer kilidi). DNS zaten Cloudflare (elliot/kara.ns.cloudflare.com); site Ticimaxa bağlı değil. Son değişiklik 17.12.2026.
+- Ticimaxtan 18.12 tebligatından sonra yanıt yok. Gmailde Ticimax faturası/yenileme e-postası bulunamadı. Paket büyük ihtimalle Temmuz 2026da başladı; yıllıksa yenileme ~Temmuz 2027 (sözleşmeden teyit edilmeli).
+- Yarınki takip e-postasına eklenecek: otomatik yenileme yapılmaması, kayıtlı kartın silinmesi, fesih teyidinin yazılı verilmesi, EPP kodu + kilidin kaldırılması.
+- Kullanıcıya önerildi: Ticimax panelinde kayıtlı kartı silmek / bankadan Ticimax düzenli ödeme talimatını kapattırmak.
