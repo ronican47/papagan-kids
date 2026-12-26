@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Çevirici · Papağan Kids</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="cevirici.webmanifest">
+<meta name="theme-color" content="#e8590c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Çevirici">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#fbf7f2;--card:#fff;--text:#2a2420;--muted:#6f655d;--line:#eadfd3;--accent:#e8590c;--chip:#fff1e6}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1613;--card:#252019;--text:#f3ece5;--muted:#a89c91;--line:#3a322b;--chip:#3a2a1f}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 20px)}
+.wrap{max-width:460px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+header img{width:40px;height:40px;border-radius:50%;background:#000}
+header h1{font-size:1.25rem;margin:0;font-weight:800}
+header a{margin-inline-start:auto;color:var(--accent);font-weight:600;text-decoration:none;font-size:.9rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px;max-height:212px;overflow:auto}
+.chips button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:10px 4px;font:inherit;font-weight:700;font-size:.95rem;cursor:pointer}
+.chips button small{display:block;font-weight:500;font-size:.66rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips button.on small{color:#ffe3cc}
+.inrow{display:flex;align-items:center;border:2px solid var(--accent);border-radius:12px;padding:4px 12px;background:var(--card)}
+.inrow input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:2rem;font-weight:800;padding:8px 0}
+.inrow span{font-weight:700;color:var(--muted);font-size:1.1rem}
+.quick{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.quick button{border:0;background:var(--chip);color:var(--accent);border-radius:8px;padding:6px 10px;font:inherit;font-weight:600;font-size:.85rem;cursor:pointer}
+.res{margin-top:14px;display:grid;gap:8px}
+.r{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer}
+.r .n{font-size:1.45rem;font-weight:800}
+.r .c{text-align:end;font-weight:700}
+.r .c small{display:block;font-weight:500;color:var(--muted);font-size:.75rem}
+.rates{margin-top:14px;font-size:.85rem;color:var(--muted);line-height:1.6}
+.rates b{color:var(--text)}
+.err{color:#c92a2a}
+.mini body,html.mini{background:transparent}
+.mini body{padding:0}
+.mini header{display:none}
+.mini .box{padding:10px;border-radius:14px}
+.mini .inrow input{font-size:1.5rem;padding:4px 0}
+.mini .chips{max-height:150px}
+.mini .chips button{padding:7px 2px;font-size:.85rem}
+.mini .res{grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.mini .r{padding:9px 10px;border-radius:12px;flex-direction:column;align-items:flex-start;gap:2px}
+.mini .r .n{font-size:1.1rem}
+.mini .r .c{text-align:start;font-size:.8rem}
+.mini .r .c small{font-size:.68rem}
+.mini .rates{margin-top:8px;font-size:.75rem}
+.mini .box,.mini #res,.mini #rates{display:none}
+#mc{display:none}.mini #mc{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);gap:6px;align-items:center}
+.mrow select,.mrow input,.mrow .out{width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:9px 8px;font:inherit;font-weight:700;font-size:.92rem}
+.mrow input{border:2px solid var(--accent);font-size:1.15rem;padding:7px 8px}
+.mrow .out{font-size:1.15rem;padding:7px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-color:var(--line)}
+.mrow + .mrow{margin-top:6px}
+#msw{width:38px;height:38px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:1.1rem;font-weight:800;cursor:pointer}
+#mnote{margin-top:6px;font-size:.75rem;color:var(--muted);text-align:center}
+.narrow #mc{display:grid;grid-template-columns:78px minmax(0,1fr);grid-template-areas:"f a" "t o" "s n";gap:5px;padding:7px;align-items:center}
+.narrow .mrow{display:contents}.narrow .mrow + .mrow{margin:0}
+.narrow #mfrom{grid-area:f}.narrow #mamt{grid-area:a}.narrow #mto{grid-area:t}.narrow #mout{grid-area:o}.narrow #msw{grid-area:s;width:28px;height:28px;font-size:.95rem;justify-self:center;transform:rotate(90deg)}.narrow #mnote{grid-area:n;margin:0;text-align:start;font-size:.68rem;line-height:1.25}
+.narrow .mrow > span{display:none}
+.narrow .mrow select{padding:8px 4px;font-size:.82rem}
+.narrow .mrow input,.narrow .mrow .out{font-size:1rem;padding:7px 7px}
+.tiny #mc{padding:5px;border-radius:10px}
+.tiny .mrow{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:3px}
+.tiny .mrow + .mrow{margin-top:4px}
+.tiny .mrow select{padding:5px 3px;font-size:.6rem;border-radius:7px;-webkit-appearance:none;appearance:none;text-overflow:ellipsis}
+.tiny .mrow input,.tiny .mrow .out{font-size:.8rem;padding:4px 5px;border-radius:7px}
+.tiny .mrow > span{font-size:.75rem}
+.tiny #msw{width:22px;height:22px;font-size:.7rem}
+.tiny #mnote{margin-top:3px;font-size:.56rem;line-height:1.3}
+.more{grid-column:1/-1;border:0;background:var(--chip);color:var(--accent);border-radius:10px;padding:9px;font:inherit;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <img src="icon-192.png" alt="">
+  <h1 id="t_title">Para Çevirici</h1>
+  <a href="./" id="t_cat">Katalog →</a>
+ </header>
+
+ <div class="box">
+  <div class="chips" id="chips"></div>
+  <div class="inrow">
+   <input id="amt" type="text" inputmode="decimal" autocomplete="off" value="" placeholder="0" aria-label="Miktar">
+   <span id="sym">$</span>
+  </div>
+  <div class="quick" id="quick"></div>
+ </div>
+
+ <div id="mc">
+  <div class="mrow"><select id="mfrom" aria-label="From"></select><button id="msw" aria-label="Swap">⇄</button><select id="mto" aria-label="To"></select></div>
+  <div class="mrow"><input id="mamt" type="text" inputmode="decimal" autocomplete="off" value="" placeholder="0" aria-label="Amount"><span style="text-align:center;font-weight:800;color:var(--muted)">=</span><div class="out" id="mout">…</div></div>
+  <div id="mnote"></div>
+ </div>
+ <div class="res" id="res"></div>
+
+ <div class="rates" id="rates">…</div>
+</div>
+
+<script>
+var CUR={
+ TRY:{sym:'₺',flag:'🇹🇷',name:{tr:'Türk Lirası',en:'Turkish Lira',fr:'Livre turque',ru:'Турецкая лира',ar:'ليرة تركية'}},
+ USD:{sym:'$',flag:'🇺🇸'},
+ EUR:{sym:'€',flag:'🇪🇺'},
+ GAU:{sym:'gr',flag:'🥇',short:'ALTIN',name:{tr:'Gram Altın',en:'Gold (gram)',fr:'Or (gramme)',ru:'Золото (грамм)',ar:'ذهب (غرام)'}},
+ RUB:{sym:'₽',flag:'🇷🇺'},
+ NGN:{sym:'₦',flag:'🇳🇬'},
+ KES:{sym:'KSh',flag:'🇰🇪'},
+ XOF:{sym:'CFA',flag:'🌍',short:'CFA',name:{tr:'CFA Frangı (Batı Afrika)',en:'CFA Franc (West Africa)',fr:'Franc CFA (UEMOA)',ru:'Франк КФА (Западная Африка)',ar:'فرنك غرب أفريقيا'}},
+ XAF:{sym:'FCFA',flag:'🌍',short:'FCFA',name:{tr:'CFA Frangı (Orta Afrika)',en:'CFA Franc (Central Africa)',fr:'Franc CFA (CEMAC)',ru:'Франк КФА (Центральная Африка)',ar:'فرنك وسط أفريقيا'}},
+ GHS:{sym:'₵',flag:'🇬🇭'},
+ ZAR:{sym:'R',flag:'🇿🇦'},
+ EGP:{sym:'E£',flag:'🇪🇬'},
+ TZS:{sym:'TSh',flag:'🇹🇿'},
+ UGX:{sym:'USh',flag:'🇺🇬'},
+ ETB:{sym:'Br',flag:'🇪🇹'},
+ CDF:{sym:'FC',flag:'🇨🇩'},
+ MAD:{sym:'DH',flag:'🇲🇦'},
+ DZD:{sym:'DA',flag:'🇩🇿'},
+ AOA:{sym:'Kz',flag:'🇦🇴'}
+};
+var ORDER=Object.keys(CUR);
+var T={
+ tr:{more:'Tüm paralar ▾',less:'Daha az ▴',title:'Para Çevirici',cat:'Katalog →',upd:'Kur tarihi',gold:'Altın: uluslararası ons fiyatından gram hesabı, kuyumcu fiyatı biraz farklı olabilir.',err:'Kur alınamadı, internet bağlantınızı kontrol edin.',old:'Son kaydedilen kur gösteriliyor.',tap:'Bir sonuca dokunursanız o birime geçer.'},
+ en:{more:'All currencies ▾',less:'Less ▴',title:'Currency Converter',cat:'Catalog →',upd:'Rate date',gold:'Gold: per gram, from the international ounce price; local jeweller prices may differ.',err:'Could not load rates. Check your connection.',old:'Showing last saved rates.',tap:'Tap a result to switch to that currency.'},
+ fr:{more:'Toutes les devises ▾',less:'Moins ▴',title:'Convertisseur',cat:'Catalogue →',upd:'Date du taux',gold:'Or : prix au gramme d\'après le cours international de l\'once ; le prix local peut varier.',err:'Taux indisponibles. Vérifiez votre connexion.',old:'Derniers taux enregistrés.',tap:'Touchez un résultat pour changer de devise.'},
+ ru:{more:'Все валюты ▾',less:'Свернуть ▴',title:'Конвертер валют',cat:'Каталог →',upd:'Дата курса',gold:'Золото: цена за грамм по мировой цене унции; у ювелиров может отличаться.',err:'Не удалось загрузить курс. Проверьте интернет.',old:'Показан последний сохранённый курс.',tap:'Нажмите на результат, чтобы выбрать эту валюту.'},
+ ar:{more:'كل العملات ▾',less:'أقل ▴',title:'محول العملات',cat:'← الكتالوج',upd:'تاريخ السعر',gold:'الذهب: سعر الغرام من سعر الأونصة العالمي، وقد يختلف سعر الصائغ.',err:'تعذر تحميل الأسعار. تحقق من الاتصال.',old:'يتم عرض آخر سعر محفوظ.',tap:'اضغط على نتيجة للتحويل إلى تلك العملة.'}
+};
+var QS=new URLSearchParams(location.search);var MINI=QS.get('mini')==='1';if(MINI)document.documentElement.className='mini'+(QS.get('mini')==='1'&&QS.get('n')==='1'?' narrow':'');var NARROW=QS.get('n')==='1';var TINY=QS.get('n')==='2';if(TINY)document.documentElement.className+=' tiny';var showAll=false;
+var L=(function(){var l=String(QS.get('lang')||navigator.language||'tr').slice(0,2).toLowerCase();return T[l]?l:'en'})();
+if(L==='ar'){document.documentElement.dir='rtl'}
+document.documentElement.lang=L;
+var t=T[L];
+var DN=null;try{DN=new Intl.DisplayNames([L],{type:'currency'})}catch(e){}
+ORDER.forEach(function(k){var c=CUR[k];if(!c.short)c.short=k;
+ c.nm=(c.name&&c.name[L])||(DN&&DN.of(k))||k;c.nm=c.nm.charAt(0).toUpperCase()+c.nm.slice(1)});
+function dec(k,v){if(k==='GAU')return 3;return Math.abs(v)>=1000?0:2}
+document.getElementById('t_title').textContent=t.title;
+document.getElementById('t_cat').textContent=t.cat;
+
+var rates=null, rdate='', from='USD', stale=false;
+try{from=localStorage.getItem('cv_from')||'USD'}catch(e){}
+if(!CUR[from])from='USD';
+
+function nf(v,d){return new Intl.NumberFormat(L==='ar'?'ar-u-nu-latn':L,{minimumFractionDigits:d,maximumFractionDigits:d}).format(v)}
+function parseAmt(s){
+ s=String(s).replace(/\s/g,'');
+ if(s.indexOf(',')>-1&&s.indexOf('.')>-1){ // 1.250,50 or 1,250.50
+  if(s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');
+ }else if(s.indexOf(',')>-1){s=s.replace(',','.')}
+ var v=parseFloat(s);return isFinite(v)?v:0;
+}
+// rates[X] = how many X per 1 USD
+function conv(v,a,b){return v/rates[a]*rates[b]}
+
+function drawChips(){
+ var h='';ORDER.forEach(function(k){h+='<button data-k="'+k+'" class="'+(k===from?'on':'')+'">'+CUR[k].flag+' '+CUR[k].short+'<small>'+CUR[k].nm+'</small></button>'});
+ document.getElementById('chips').innerHTML=h;
+ document.getElementById('sym').textContent=CUR[from].sym;
+ var big=rates&&rates[from]>=200;var q=from==='GAU'?[1,5,10,100]:(from==='TRY'||from==='RUB'||from==='ZAR'||from==='EGP'||from==='MAD'||from==='DZD'||from==='GHS'||from==='ETB'||from==='KES')?[100,1000,10000,100000]:big?[1000,10000,100000,1000000]:[1,10,100,1000];
+ document.getElementById('quick').innerHTML=q.map(function(x){return '<button data-q="'+x+'">'+nf(x,0)+' '+CUR[from].sym+'</button>'}).join('');
+}
+function draw(){
+ mdraw();
+ var box=document.getElementById('res');
+ if(!rates){box.innerHTML='';return}
+ var v=parseAmt(document.getElementById('amt').value),h='',cnt=0,LIM=MINI&&!showAll?6:99;
+ ORDER.forEach(function(k){if(k===from||!rates[k])return;if(++cnt>LIM)return;
+  var r=conv(v,from,k);var d=dec(k,r);
+  h+='<div class="r" data-k="'+k+'"><div class="n">'+nf(r,d)+'</div><div class="c">'+CUR[k].sym+' '+CUR[k].flag+' '+CUR[k].short+'<small>'+CUR[k].nm+'</small></div></div>'});
+ if(MINI)h+='<button class="more" id="more">'+(showAll?t.less:t.more)+'</button>';
+ box.innerHTML=h;
+ var g=conv(1,'GAU','TRY');
+ document.getElementById('rates').innerHTML=
+  '<b>1 $ = '+nf(rates.TRY,2)+' ₺</b> · <b>1 € = '+nf(conv(1,'EUR','TRY'),2)+' ₺</b> · <b>1 gr altın = '+nf(g,0)+' ₺</b><br>1 $ = '+nf(rates.NGN,0)+' ₦ · '+nf(rates.KES,2)+' KSh · '+nf(rates.XOF,0)+' CFA · '+nf(rates.RUB,2)+' ₽<br>'+
+  t.upd+': '+rdate+(stale?' · <span class="err">'+t.old+'</span>':'')+'<br>'+t.gold+(MINI?'':'<br>'+t.tap);
+}
+document.getElementById('chips').onclick=function(e){var b=e.target.closest('button');if(!b)return;
+ var k=b.getAttribute('data-k');if(k===from)return;
+ if(rates){var v=parseAmt(document.getElementById('amt').value);var nv=conv(v,from,k);document.getElementById('amt').value=String(+nv.toFixed(k==='GAU'?3:2)).replace('.',',')}
+ from=k;try{localStorage.setItem('cv_from',k)}catch(e){}drawChips();draw()};
+document.getElementById('quick').onclick=function(e){var b=e.target.closest('button');if(!b)return;document.getElementById('amt').value=b.getAttribute('data-q');draw()};
+document.getElementById('res').onclick=function(e){if(e.target.id==='more'){showAll=!showAll;draw();return}var r=e.target.closest('.r');if(!r)return;
+ var k=r.getAttribute('data-k');var v=parseAmt(document.getElementById('amt').value);
+ document.getElementById('amt').value=String(+conv(v,from,k).toFixed(k==='GAU'?3:2)).replace('.',',');
+ from=k;try{localStorage.setItem('cv_from',k)}catch(e){}drawChips();draw()};
+var amt=document.getElementById('amt');
+amt.addEventListener('input',draw);
+amt.addEventListener('focus',function(){setTimeout(function(){amt.select()},0)});
+
+/* ---- ziyaretçinin ülkesine göre para birimi (saat dilimi + cihaz dili) ---- */
+var TZC={Lagos:'NGN',Nairobi:'KES',Accra:'GHS',Johannesburg:'ZAR',Maseru:'LSL',Mbabane:'SZL',Cairo:'EGP',Dar_es_Salaam:'TZS',Kampala:'UGX',Addis_Ababa:'ETB',Kinshasa:'CDF',Lubumbashi:'CDF',Casablanca:'MAD',El_Aaiun:'MAD',Algiers:'DZD',Luanda:'AOA',
+ Abidjan:'XOF',Dakar:'XOF',Bamako:'XOF',Ouagadougou:'XOF',Niamey:'XOF',Lome:'XOF','Porto-Novo':'XOF',Bissau:'XOF',Douala:'XAF',Libreville:'XAF',Bangui:'XAF',Brazzaville:'XAF',Ndjamena:'XAF',Malabo:'XAF',
+ Tunis:'TND',Tripoli:'LYD',Khartoum:'SDG',Juba:'SSP',Kigali:'RWF',Bujumbura:'BIF',Lusaka:'ZMW',Maputo:'MZN',Blantyre:'MWK',Gaborone:'BWP',Windhoek:'NAD',Conakry:'GNF',Freetown:'SLE',Monrovia:'LRD',Banjul:'GMD',Nouakchott:'MRU',Mogadishu:'SOS',Djibouti:'DJF',Asmara:'ERN',Sao_Tome:'STN',Harare:'USD',
+ Antananarivo:'MGA',Mauritius:'MUR',Comoro:'KMF',Mahe:'SCR',Cape_Verde:'CVE',
+ Istanbul:'TRY',London:'GBP',Kyiv:'UAH',Kiev:'UAH',Zurich:'CHF',Warsaw:'PLN',Prague:'CZK',Budapest:'HUF',Bucharest:'RON',Sofia:'BGN',Belgrade:'RSD',Stockholm:'SEK',Oslo:'NOK',Copenhagen:'DKK',Minsk:'BYN',Chisinau:'MDL',Tirane:'ALL',Skopje:'MKD',Sarajevo:'BAM',
+ Moscow:'RUB',Kaliningrad:'RUB',Samara:'RUB',Volgograd:'RUB',Saratov:'RUB',Ulyanovsk:'RUB',Astrakhan:'RUB',Kirov:'RUB',Yekaterinburg:'RUB',Omsk:'RUB',Novosibirsk:'RUB',Barnaul:'RUB',Tomsk:'RUB',Novokuznetsk:'RUB',Krasnoyarsk:'RUB',Irkutsk:'RUB',Chita:'RUB',Yakutsk:'RUB',Vladivostok:'RUB',Magadan:'RUB',Sakhalin:'RUB',Kamchatka:'RUB',Anadyr:'RUB',
+ Dubai:'AED',Riyadh:'SAR',Qatar:'QAR',Kuwait:'KWD',Bahrain:'BHD',Muscat:'OMR',Baghdad:'IQD',Amman:'JOD',Beirut:'LBP',Damascus:'SYP',Tehran:'IRR',Baku:'AZN',Tbilisi:'GEL',Yerevan:'AMD',Tashkent:'UZS',Almaty:'KZT',Bishkek:'KGS',Dushanbe:'TJS',Ashgabat:'TMT',Karachi:'PKR',Kolkata:'INR',Dhaka:'BDT',Shanghai:'CNY',Tokyo:'JPY',Seoul:'KRW',Jakarta:'IDR',Kuala_Lumpur:'MYR',Bangkok:'THB',Manila:'PHP',
+ Toronto:'CAD',Vancouver:'CAD',Mexico_City:'MXN',Sao_Paulo:'BRL',Buenos_Aires:'ARS',Sydney:'AUD'};
+['Berlin','Paris','Madrid','Rome','Amsterdam','Brussels','Vienna','Lisbon','Dublin','Athens','Helsinki','Luxembourg','Monaco','Malta','Bratislava','Ljubljana','Tallinn','Riga','Vilnius','Zagreb','Nicosia','Andorra','Vatican','San_Marino','Podgorica','Busingen','Canary','Madeira','Azores'].forEach(function(c){TZC[c]='EUR'});
+var RGC={NG:'NGN',KE:'KES',GH:'GHS',ZA:'ZAR',EG:'EGP',TZ:'TZS',UG:'UGX',ET:'ETB',CD:'CDF',MA:'MAD',DZ:'DZD',AO:'AOA',SN:'XOF',CI:'XOF',ML:'XOF',BF:'XOF',NE:'XOF',TG:'XOF',BJ:'XOF',GW:'XOF',CM:'XAF',GA:'XAF',CF:'XAF',CG:'XAF',TD:'XAF',GQ:'XAF',
+ TN:'TND',LY:'LYD',SD:'SDG',RW:'RWF',ZM:'ZMW',MZ:'MZN',GN:'GNF',SO:'SOS',RU:'RUB',TR:'TRY',US:'USD',GB:'GBP',DE:'EUR',FR:'EUR',ES:'EUR',IT:'EUR',NL:'EUR',BE:'EUR',AT:'EUR',PT:'EUR',IE:'EUR',GR:'EUR',FI:'EUR',SA:'SAR',AE:'AED',UA:'UAH',AZ:'AZN'};
+function localCur(){
+ try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';var c=TZC[z.split('/').pop()];if(c)return c;
+  if(/^America\//.test(z))return 'USD'}catch(e){}
+ var ls=navigator.languages||[navigator.language||''];
+ for(var i=0;i<ls.length;i++){var m=String(ls[i]).match(/[-_]([A-Za-z]{2})$/);if(m&&RGC[m[1].toUpperCase()])return RGC[m[1].toUpperCase()]}
+ return 'TRY';
+}
+var LOCAL=localCur();
+function ensureCur(k){
+ if(CUR[k]||!rates||!rates[k])return;
+ CUR[k]={sym:k,flag:'🌍',short:k};var c=CUR[k];c.nm=(DN&&DN.of(k))||k;c.nm=c.nm.charAt(0).toUpperCase()+c.nm.slice(1);
+ ORDER.splice(4,0,k);
+}
+
+/* ---- canlı kur: her açılışta, sayfaya dönünce ve 10 dakikada bir ---- */
+function fmtTime(){try{return new Date().toLocaleTimeString(L==='ar'?'ar-u-nu-latn':L,{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+var PR=null; // sayfanın üstündeki kur kutularının değerleri (TL)
+function applyPR(R){if(!PR||!R||!(PR.usd>0))return;R.TRY=PR.usd;if(PR.eur>0)R.EUR=PR.usd/PR.eur;if(PR.gold>0)R.GAU=PR.usd/PR.gold}
+window.addEventListener('message',function(e){var d=e.data;if(!d||!d.cvRates||e.source!==parent)return;PR=d.cvRates;if(rates){applyPR(rates);if(MINI&&F){mopts(F,mf);mopts(TO,mt)}drawChips();draw()}});
+function setRates(R,date){applyPR(R);rates=R;rdate=date;ensureCur(LOCAL);if(MINI&&typeof mopts==='function'){mopts(F,mf);mopts(TO,mt)}drawChips();draw()}
+function getJSON(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function fxPrimary(){return getJSON('https://open.er-api.com/v6/latest/USD').then(function(j){var x=j&&j.rates;if(!x||!x.TRY)throw 0;var R={};for(var k in x)R[k]=x[k];if(x.XAU)R.GAU=x.XAU*31.1034768;return R})}
+function fxBackup(i){var U=['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json','https://latest.currency-api.pages.dev/v1/currencies/usd.min.json'];i=i||0;if(i>=U.length)return Promise.reject(0);
+ return getJSON(U[i]).then(function(d){var u=d.usd;if(!u||!u.try)throw 0;var R={};for(var k in u)R[k.toUpperCase()]=u[k];R.USD=1;if(u.xau)R.GAU=u.xau*31.1034768;return R}).catch(function(){return fxBackup(i+1)})}
+function goldTRY(){return getJSON('https://xaus.com/api/v1/spot?currency=TRY&unit=gram').then(function(v){var g=parseFloat(v&&v.xau&&v.xau.price);if(!(g>0))throw 0;return g})}
+var loading=false;
+function load(){
+ if(loading)return;loading=true;
+ fxPrimary().catch(function(){return fxBackup(0)}).then(function(R){
+  return goldTRY().then(function(g){R.GAU=R.TRY/g;return R},function(){return R})
+ }).then(function(R){
+  R.USD=1;stale=false;var d=fmtTime();try{localStorage.setItem('cv_r2',JSON.stringify({r:R,d:d}))}catch(e){}
+  setRates(R,d);loading=false;
+ }).catch(function(){
+  loading=false;
+  if(rates){stale=true;draw();return}
+  document.getElementById('rates').innerHTML='<span class="err">'+t.err+'</span>';if(MINI){document.getElementById('mout').textContent='—';document.getElementById('mnote').textContent=t.err}
+ });
+}
+// compact mode
+var mf='USD',mt=LOCAL==='USD'?'TRY':LOCAL;
+function mopts(sel,v){var h='';ORDER.forEach(function(k){if(rates&&!rates[k])return;h+='<option value="'+k+'"'+(k===v?' selected':'')+'>'+CUR[k].flag+' '+CUR[k].short+(NARROW?'':' · '+CUR[k].nm)+'</option>'});sel.innerHTML=h}
+function mdraw(){
+ if(!MINI)return;
+ var o=document.getElementById('mout'),n=document.getElementById('mnote');
+ if(!rates){o.textContent='…';return}
+ var v=parseAmt(document.getElementById('mamt').value),r=conv(v,mf,mt);
+ o.textContent=nf(r,dec(mt,r))+' '+CUR[mt].sym;
+ var one=conv(1,mf,mt);
+ var gc=mt==='GAU'?(mf==='GAU'?LOCAL:mf):mt;if(!rates[gc])gc='USD';var gv=conv(1,'GAU',gc);
+ function f(x){return nf(x,Math.abs(x)>=1000?0:Math.abs(x)>=1?2:Math.abs(x)>=0.01?4:6)}
+ n.innerHTML=TINY?('1 '+CUR[mf].short+' = '+f(one)+' '+CUR[mt].short+' · '+rdate+'<br>🥇 1 gr = '+f(gv)+' '+CUR[gc].short):'1 '+CUR[mf].sym+' = '+f(one)+' '+CUR[mt].sym+'<br>🥇 1 gr = '+f(gv)+' '+CUR[gc].sym+(NARROW?'':' · '+rdate)+(stale?' · '+t.old:'');
+}
+var F=document.getElementById('mfrom'),TO=document.getElementById('mto');
+if(MINI){
+ var F=document.getElementById('mfrom'),TO=document.getElementById('mto'),MA=document.getElementById('mamt');
+ mopts(F,mf);mopts(TO,mt);
+ F.onchange=function(){mf=F.value;mdraw()};
+ TO.onchange=function(){mt=TO.value;mdraw()};
+ document.getElementById('msw').onclick=function(){var x=mf;mf=mt;mt=x;F.value=mf;TO.value=mt;mdraw()};
+ MA.addEventListener('input',mdraw);MA.addEventListener('focus',function(){setTimeout(function(){MA.select()},0)});
+}
+drawChips();
+try{var c0=JSON.parse(localStorage.getItem('cv_r2')||'null');if(c0&&c0.r){setRates(c0.r,c0.d)}}catch(e){}
+load();
+setInterval(function(){if(!document.hidden)load()},600000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+if(MINI&&parent!==window){try{parent.postMessage({cvReady:1},'*')}catch(e){}var ph=0;function ps(){var h=document.documentElement.scrollHeight;if(h!==ph){ph=h;parent.postMessage({cvH:h},'*')}}
+ try{new ResizeObserver(ps).observe(document.body)}catch(e){setInterval(ps,500)}ps()}
+if(!MINI&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+</script>
+</body>
+</html>

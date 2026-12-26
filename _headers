@@ -1,3 +1,15 @@
+/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+/yonetim.html
+  X-Robots-Tag: noindex, nofollow
+/yonetim
+  X-Robots-Tag: noindex, nofollow
+
 /img/*
   Cache-Control: public, max-age=86400
 /
@@ -8,4 +20,7 @@
 /sw.js
   Cache-Control: no-cache
 /manifest.json
+  Cache-Control: no-cache
+
+/ses/liste.json
   Cache-Control: no-cache
