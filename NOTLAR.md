@@ -42,3 +42,8 @@ Kısıtlar:
 - 12.12: Ticimax'a (info@ticimax.com) e-postayla papagankids.com için EPP kodu ve transfer kilidinin kaldırılması istendi. E-postaya cevap gelmedi.
 - İadeli taahhütlü mektup gönderildi. PTT alma haberi kartı geldi: gönderi no RR05314605227 (son rakamlar silik), Ticimax Bilişim Teknolojileri A.Ş., Ataşehir, teslim tarihi 18.12.2026. Kartın aslı saklanmalı.
 - Yapılacak: Ticimax'a hatırlatma maili, Gmail'de taslak olarak. Mektubun teslim tarihi ve gönderi numarası belirtilecek, EPP kodu ve kilidin kaldırılması yeniden istenecek. Kullanıcı kontrol edip kendisi gönderecek.
+
+## 26.12.2026 – Sayfa hızı (canlıda, main 94c9bb1)
+- Kartlar /t/640 küçük WebP kopya gösterir (Cloudflare Images, ücretsiz 5.000/ay); model sayfası /t/1280, şerit /t/160. Asıl fotoğraflar değişmedi.
+- Açılış: 111 foto / ~35 MB yerine ~20 foto / ~1,7 MB (canlı ölçüm, iPhone).
+- Galerideki diğer fotoğraflar kaydırıldıkça yüklenir; büyütme asıl fotoğrafı açar.
