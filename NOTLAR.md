@@ -9,7 +9,8 @@
   - (c) Hiçbiri. Son cevap "Ç" oldu (c olarak anlaşıldı), ama sonra "güncel siteye nasıl ekleriz" diye soruldu. Yarın netleştirilecek.
 - İş akışı: güncel `main`'i temel al → özelliği ekle → 5 dilde, telefon ve bilgisayarda test et → önizleme gönder → onay gelirse `main`'e kaydet.
 - iyzico güvenlik anahtarı yenilendi. Cloudflare'deki `IYZICO_SECRET_KEY` değerinin yeni anahtarla aynı olduğu bir deneme ödemesiyle kontrol edilmeli.
-- App Store'da uygulama yok. Site, "Ana Ekrana Ekle" ile kurulan bir web uygulaması. App Store için Apple geliştirici hesabı gerekir (yıllık 99 dolar) ve Apple'ın incelemesinden geçmek gerekir. Ayrıca konuşulacak.
+- DÜZELTME (26.12.2026): Kullanıcının App Store'da (Apple) uygulaması VAR. Bunu unutma. Adı, bağlantısı ve hangi Apple hesabında olduğu henüz bilinmiyor (ustunkereste Gmail'inde App Store Connect e-postası bulunamadı; başka hesapta olabilir). Kullanıcıdan uygulama adı/bağlantısı istendi.
+- Ayrıca site "Ana Ekrana Ekle" ile de kurulabiliyor (sw.js önbellek tutmaz, her açılışta canlı siteyi yükler).
 
 ## Facebook sayfası (KİDS WEAR, 4 takipçi)
 Yapılanlar:
@@ -47,3 +48,8 @@ Kısıtlar:
 - Kartlar /t/640 küçük WebP kopya gösterir (Cloudflare Images, ücretsiz 5.000/ay); model sayfası /t/1280, şerit /t/160. Asıl fotoğraflar değişmedi.
 - Açılış: 111 foto / ~35 MB yerine ~20 foto / ~1,7 MB (canlı ölçüm, iPhone).
 - Galerideki diğer fotoğraflar kaydırıldıkça yüklenir; büyütme asıl fotoğrafı açar.
+
+## 26.12.2026 – Tatil modu (canlıda, main 51a7933)
+- Yönetim > 🌴 Tatil modu: siteyi kapat / şimdi aç, isteğe bağlı açılış günü (İstanbul 00:00'da kendiliğinden açılır), müşteriye not.
+- Ayar /api/cfg içinde tatil ve about.tatil olarak saklanır; panel kaydettikten sonra doğrular. API sunucusunun bu alanı sakladığı henüz gerçek hesapla denenmedi.
+- Ana Ekrana Ekle uygulamasında da geçerli. App Store uygulamasında geçerli olması, o uygulamanın siteyi içinde açmasına bağlı: henüz doğrulanmadı.
