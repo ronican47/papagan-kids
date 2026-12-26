@@ -654,6 +654,38 @@ function repRender(n){var el=document.getElementById('repw');if(!el)return;el.in
 
 /* ===== v8: ayarlar, vitrinler, minimum sipariş ===== */
 var CFG={min:0,tiers:null,usd:0},CF='';
+/* ===== Tatil modu =====
+   Yönetim panelinden açılır (ayarlar: tatil={on,until,msg}). Açıkken müşteri sayfası kapalı ekranı gösterir;
+   "until" (YYYY-AA-GG) yazılmışsa o gün İstanbul saatiyle 00:00'da site kendiliğinden yeniden açılır. */
+var TATIL=null;
+function tatilAktif(t){if(!t||!t.on)return false;if(t.until){var d=new Date(t.until+'T00:00:00+03:00').getTime();if(d&&Date.now()>=d)return false}return true}
+function tatilTarih(t){try{return new Date(t.until+'T12:00:00+03:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return t.until}}
+
+function tatilUygula(t){TATIL=t||null;var b=document.getElementById('tatilb');
+ if(!tatilAktif(TATIL)){if(b)b.parentNode.removeChild(b);return}
+ if(!b){b=document.createElement('div');b.id='tatilb';b.style.cssText='position:sticky;top:0;z-index:9999;background:#e11d2e;color:#fff;text-align:center;font-weight:800;padding:8px 10px;cursor:pointer';b.onclick=function(){if(TOK)admTatil();else admOpen()};document.body.insertBefore(b,document.body.firstChild)}
+ b.textContent='🌴 Tatil modu AÇIK: müşteriler siteyi kapalı görüyor'+(TATIL.until?' ('+tatilTarih(TATIL)+' günü kendiliğinden açılır)':'')+'. Değiştirmek için dokunun.'}
+function admTatil(){admPanel('🌴 Tatil modu','<p class="meta">Yükleniyor…</p>');
+ api('/api/cfg').then(function(j){j=j||{};var t=j.tatil||(j.about&&j.about.tatil)||{},on=tatilAktif(t);
+  var bugun=new Date(Date.now()+3*3600e3).toISOString().slice(0,10);
+  var h='<div class="ep" style="border:2px solid '+(on?'#e11d2e':'#2b8a3e')+';border-radius:12px"><h4 style="margin:0 0 6px">Şu an: '+(on?'<span style="color:#e11d2e">KAPALI (tatil modu açık)</span>':'<span style="color:#2b8a3e">AÇIK</span>')+'</h4>'
+  +'<div class="meta">Tatil modu açıkken müşteriler ürünleri göremez ve sipariş veremez; yerine "Tatildeyiz" ekranı ve WhatsApp düğmesi görünür. Yönetim paneli çalışmaya devam eder.</div></div>'
+  +'<div class="ep"><h4>📅 Yeniden açılış günü (isteğe bağlı)</h4><div class="meta">Tarih seçerseniz site o gün kendiliğinden açılır. Boş bırakırsanız siz açana kadar kapalı kalır.</div><input id="tdt" type="date" min="'+bugun+'" value="'+esc(t.until||'')+'" style="padding:10px;border-radius:10px;border:1px solid var(--line);font-size:1rem"> <button type="button" class="btn tg" id="tdx">Tarihi sil</button></div>'
+  +'<div class="ep"><h4>✏️ Müşteriye not (isteğe bağlı)</h4><div class="meta">Kapalı ekranda görünür. Örn: "Yeni sezon ürünleriyle döneceğiz."</div><textarea id="tmsg" rows="3" maxlength="300" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:1rem">'+esc(t.msg||'')+'</textarea></div>'
+  +'<p id="tm_" style="font-weight:700;margin:6px 0"></p>'
+  +'<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn pri" id="ton" style="background:#e11d2e">🌴 '+(on?'Kaydet (kapalı kalsın)':'Siteyi kapat (tatile çık)')+'</button>'+(on?'<button type="button" class="btn pri" id="toff" style="background:#2b8a3e">✅ Siteyi şimdi aç</button>':'')+'</div>';
+  var p=adm.querySelector('.panel');p.removeChild(p.lastChild);p.insertAdjacentHTML('beforeend',h);
+  $('tdx').onclick=function(){$('tdt').value=''};
+  function kaydet(yeni){var m=$('tm_');m.style.color='var(--muted)';m.textContent='Kaydediliyor…';[].forEach.call(adm.querySelectorAll('#ton,#toff'),function(b){b.disabled=true});
+   if(yeni.on&&yeni.until&&!tatilAktif(yeni)){m.style.color='#c92a2a';m.textContent='⚠ Açılış günü bugünden sonra olmalı.';[].forEach.call(adm.querySelectorAll('#ton,#toff'),function(b){b.disabled=false});return}
+   api('/api/cfg').then(function(c){c=c||{};var body={};Object.keys(c).forEach(function(k){body[k]=c[k]});body.about=Object.assign({},c.about||{},{tatil:yeni});body.tatil=yeni;
+    return api('/api/cfg',jpost('PUT',body))}).then(function(){return api('/api/cfg')}).then(function(c){var s=c&&(c.tatil||(c.about&&c.about.tatil));
+    if(!s||!!s.on!==!!yeni.on||(s.until||'')!==(yeni.until||'')){m.style.color='#c92a2a';m.textContent='⚠ Sunucu bu ayarı saklamadı. Site değişmedi; lütfen bize bildirin.';[].forEach.call(adm.querySelectorAll('#ton,#toff'),function(b){b.disabled=false});return}
+    CFG.tatil=s;tatilUygula(s);toast(yeni.on?'🌴 Site kapatıldı (tatil modu)':'✅ Site yeniden açıldı');admTatil()}).catch(function(e){m.style.color='#c92a2a';m.textContent='⚠ '+(e.message||'Kaydedilemedi');[].forEach.call(adm.querySelectorAll('#ton,#toff'),function(b){b.disabled=false})})}
+  $('ton').onclick=function(){if(!on&&!confirm('Site müşterilere kapatılsın mı?'))return;kaydet({on:true,until:$('tdt').value||'',msg:$('tmsg').value.trim().slice(0,300),t:Date.now()})};
+  if($('toff'))$('toff').onclick=function(){kaydet({on:false,until:'',msg:$('tmsg').value.trim().slice(0,300),t:Date.now()})}
+ }).catch(function(e){var p=adm.querySelector('.panel');p.lastChild.textContent='⚠ '+(e.message||'Yüklenemedi')})}
+
 function minNeed(){var m=CUST&&CUST.min>0?CUST.min:(CFG.min||0);return m>0?m:0}
 function minHtml(n){var mn=minNeed(),s=document.getElementById('send');if(s)s.classList.toggle('dis',n>0&&n<mn);
  return n>0&&n<mn?'<small style="display:block;font-weight:800;color:#c92a2a;margin-top:4px">'+T('minm',[mn,mn-n])+'</small>':''}
@@ -846,10 +878,10 @@ function admSave(list,okmsg){
  .catch(function(e){if(e.status===401){admLogout();admLogin('Oturum süresi doldu, tekrar girin.')}else toast(e.message||'Kaydedilemedi');throw e})}
 function admOpen(){
  if(!TOK)return admLogin();
- var h='<div class="panel"><h2>Yönetim <small class="meta">('+esc(ME||'')+')</small></h2><div class="row" style="margin-bottom:8px"><button class="btn pri" id="an">+ Yeni model</button><button class="btn tg" id="ac">Kapat</button><button class="btn tg" id="ao">Çıkış</button><button class="btn tg inst">📲 Uygulamayı İndir</button></div><input id="aq" type="search" placeholder="🔍 Model kodu yazın (örn. B0113)" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1rem;margin:4px 0 10px"><div class="row" style="margin-bottom:8px"><button class="btn tg" id="mleads">🔔 Haber verenler</button><button class="btn tg" id="mcust">🎁 Özel linkler</button><button class="btn tg" id="mfaq">❓ SSS</button><button class="btn tg" id="mcfg">⚙️ Ayarlar</button><button class="btn pri" id="mord">📦 Siparişler</button><button class="btn tg" id="mcm">💬 Yorumlar</button><button class="btn tg" id="mstat">📊 İstatistik</button><button class="btn tg" id="mprice">💲 Toplu fiyat</button><button class="btn tg" id="mbk">💾 Yedek &amp; Özet</button><button class="btn tg" id="mcol">🎨 Renkleri bul</button></div><div class="ep" id="qd" style="border:2px solid #e11d2e;border-radius:12px;margin:0 0 10px"></div>';
+ var h='<div class="panel"><h2>Yönetim <small class="meta">('+esc(ME||'')+')</small></h2><div class="row" style="margin-bottom:8px"><button class="btn pri" id="an">+ Yeni model</button><button class="btn tg" id="ac">Kapat</button><button class="btn tg" id="ao">Çıkış</button><button class="btn tg inst">📲 Uygulamayı İndir</button></div><input id="aq" type="search" placeholder="🔍 Model kodu yazın (örn. B0113)" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1rem;margin:4px 0 10px"><div class="row" style="margin-bottom:8px"><button class="btn tg" id="mleads">🔔 Haber verenler</button><button class="btn tg" id="mcust">🎁 Özel linkler</button><button class="btn tg" id="mfaq">❓ SSS</button><button class="btn tg" id="mcfg">⚙️ Ayarlar</button><button class="btn tg" id="mtat">🌴 Tatil modu</button><button class="btn pri" id="mord">📦 Siparişler</button><button class="btn tg" id="mcm">💬 Yorumlar</button><button class="btn tg" id="mstat">📊 İstatistik</button><button class="btn tg" id="mprice">💲 Toplu fiyat</button><button class="btn tg" id="mbk">💾 Yedek &amp; Özet</button><button class="btn tg" id="mcol">🎨 Renkleri bul</button></div><div class="ep" id="qd" style="border:2px solid #e11d2e;border-radius:12px;margin:0 0 10px"></div>';
  h+='<div class="meta" id="acnt" style="margin:4px 0 4px"></div><div class="bk" id="abulk"></div><div id="elist"></div>';
  adm.innerHTML=h+'</div>';adm.classList.add('on');
- $('ac').onclick=admClose;$('ao').onclick=admLogout;$('mleads').onclick=admLeads;$('mcust').onclick=admCust;$('mfaq').onclick=admFaq;$('mcm').onclick=admComments;$('mord').onclick=admOrders;$('mcfg').onclick=admCfg;$('mstat').onclick=admStats;$('mprice').onclick=admPrice;$('mbk').onclick=admBackup;$('mcol').onclick=admAutoCols;$('an').onclick=function(){admForm(null)};
+ $('ac').onclick=admClose;$('ao').onclick=admLogout;$('mleads').onclick=admLeads;$('mcust').onclick=admCust;$('mfaq').onclick=admFaq;$('mcm').onclick=admComments;$('mord').onclick=admOrders;$('mcfg').onclick=admCfg;$('mtat').onclick=admTatil;$('mstat').onclick=admStats;$('mprice').onclick=admPrice;$('mbk').onclick=admBackup;$('mcol').onclick=admAutoCols;$('an').onclick=function(){admForm(null)};
  $('aq').oninput=function(){adm.firstChild.classList.toggle('ara',!!$('aq').value.trim());admList($('aq').value)};admList('');admQuick()}
 var SEL={};
 function admMenu(i){var p=D.products[i];if(!p)return;
@@ -1456,12 +1488,12 @@ function admCfg(){admPanel('⚙️ Ayarlar','<p class="meta">Yükleniyor…</p>'
   $('cgs').onclick=function(){var tiers=[0,1,2].map(function(i){return {min:parseInt($('cgm'+i).value,10),pct:parseInt($('cgp'+i).value,10)}}).filter(function(t){return t.min>=1&&t.pct>=1&&t.pct<=90});
    if(!tiers.length){$('cgm_').textContent='⚠ İndirim için en az bir satırı doldurun (örn. 2 paket, %20).';return}
    var usd=parseFloat(String($('cgusd').value).replace(',','.'))||0;
-   $('cgs').disabled=true;api('/api/cfg',jpost('PUT',{min:parseInt($('cgmin').value,10)||0,tiers:tiers,usd:usd,wa:[0,1,2].map(function(i){return {c:$('cwc'+i).value,n:$('cwn'+i).value}}),about:{t:$('cat').value,imgs:AI}})).then(function(r){CFG.min=parseInt($('cgmin').value,10)||0;CFG.usd=usd;CFG.wa=(r&&r.wa)||[];CFG.about=(r&&r.about)||{};TIERS=tiers.slice().sort(function(a,b){return a.min-b.min});all();toast('Ayarlar kaydedildi');admOpen()}).catch(function(e){$('cgs').disabled=false;$('cgm_').textContent='⚠ '+(e.message||'Kaydedilemedi')})}}).catch(function(e){admPanel('⚙️ Ayarlar','<p class="meta">'+esc(e.message||'Yüklenemedi')+'</p>')})}
+   $('cgs').disabled=true;api('/api/cfg',jpost('PUT',{min:parseInt($('cgmin').value,10)||0,tiers:tiers,usd:usd,wa:[0,1,2].map(function(i){return {c:$('cwc'+i).value,n:$('cwn'+i).value}}),about:{t:$('cat').value,imgs:AI,tatil:CFG.tatil||null},tatil:CFG.tatil||null})).then(function(r){CFG.min=parseInt($('cgmin').value,10)||0;CFG.usd=usd;CFG.wa=(r&&r.wa)||[];CFG.about=(r&&r.about)||{};TIERS=tiers.slice().sort(function(a,b){return a.min-b.min});all();toast('Ayarlar kaydedildi');admOpen()}).catch(function(e){$('cgs').disabled=false;$('cgm_').textContent='⚠ '+(e.message||'Kaydedilemedi')})}}).catch(function(e){admPanel('⚙️ Ayarlar','<p class="meta">'+esc(e.message||'Yüklenemedi')+'</p>')})}
 
 /* ===== v8 geç blok ===== */
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cf]');if(!b)return;var f=b.getAttribute('data-cf');CF=CF===f?'':f;render()});
 (function(){var s=$('send'),old=s.onclick;s.onclick=function(e){var n=0;Object.keys(cart).forEach(function(k){n+=cart[k]>0?cart[k]:0});var mn=minNeed();if(mn&&n<mn){e.preventDefault();toast(T('minm',[mn,mn-n]));return}return old.call(this,e)}})();
-if(API)api('/api/cfg').then(function(j){if(!j)return;CFG.min=+j.min||0;CFG.usd=+j.usd||0;CFG.wa=Array.isArray(j.wa)?j.wa:[];CFG.about=j.about||{};try{renderAbout()}catch(e){}
+if(API)api('/api/cfg').then(function(j){if(!j)return;CFG.min=+j.min||0;CFG.usd=+j.usd||0;CFG.wa=Array.isArray(j.wa)?j.wa:[];CFG.about=j.about||{};CFG.tatil=j.tatil||(j.about&&j.about.tatil)||null;try{tatilUygula(CFG.tatil)}catch(e){}try{renderAbout()}catch(e){}
  if(Array.isArray(j.tiers)&&j.tiers.length){var t=j.tiers.filter(function(x){return x&&x.min>=1&&x.pct>=1}).map(function(x){return {min:+x.min,pct:+x.pct}}).sort(function(a,b){return a.min-b.min});if(t.length)TIERS=t}
  all()}).catch(function(){});
 render();
