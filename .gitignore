@@ -1,3 +1,4 @@
 worker/
 api-worker*.js
 *.bak*
+.wrangler/
