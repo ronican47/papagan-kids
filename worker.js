@@ -99,6 +99,25 @@ async function odemeSonuc(req,env,u){
  return sonucSayfa(l,ok,no,tut)}
 /* Her yanıta güvenlik başlıkları: başka sitede gizlice gömülemez, hep https, tarayıcı türü tahmin etmez */
 const GUV={'X-Frame-Options':'SAMEORIGIN','Content-Security-Policy':"frame-ancestors 'self'",'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Strict-Transport-Security':'max-age=31536000','Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()'};
+/* ===== Küçük fotoğraf: /t/<genişlik>/<foto> =====
+   Sayfadaki kartlar asıl fotoğrafın (500 KB - 2 MB) küçültülmüş WebP kopyasını gösterir; asıl fotoğraf değişmez,
+   büyütme, indirme ve WhatsApp paylaşımı yine asıl dosyayı kullanır. Küçültme Cloudflare Images (IMAGES) ile yapılır;
+   ücretsiz planda ayda 5.000 farklı küçültme vardır, aşılırsa ya da bir hata olursa asıl fotoğraf gönderilir. */
+const GEN=[160,640,1280];
+async function kucuk(u,env){
+ const m=/^\/t\/(\d{2,4})\/([\w.-]{1,120})$/.exec(u.pathname);
+ if(!m||!GEN.includes(+m[1]))return new Response('bad',{status:400});
+ const w=+m[1],id=m[2],c=caches.default,key=new Request('https://www.papagankids.com/t/'+w+'/'+id);
+ const hit=await c.match(key);if(hit)return hit;
+ const asil=()=>fetch(API+'/img/'+id,{cf:{cacheTtl:86400,cacheEverything:true}});
+ let r=await asil();if(!r.ok)return new Response('yok',{status:r.status});
+ let out=null;
+ if(env.IMAGES){try{out=(await env.IMAGES.input(r.body).transform({width:w,fit:'scale-down'}).output({format:'image/webp',quality:80})).response()}catch(e){out=null}}
+ if(out&&out.ok){
+  const h=new Headers({'Content-Type':'image/webp','Cache-Control':'public, max-age=604800','Access-Control-Allow-Origin':'*'});
+  const res=new Response(out.body,{headers:h});await c.put(key,res.clone());return res}
+ if(out||env.IMAGES)r=await asil();
+ return new Response(r.body,{status:r.status,headers:{'Content-Type':r.headers.get('Content-Type')||'image/jpeg','Cache-Control':'public, max-age=3600','Access-Control-Allow-Origin':'*'}})}
 export default{async fetch(req,env){
  const r=await yanit(req,env),h=new Headers(r.headers);
  for(const k in GUV)if(!h.has(k))h.set(k,GUV[k]);
@@ -111,6 +130,7 @@ async function yanit(req,env){
  if(u.pathname==='/odeme/sonuc')return odemeSonuc(req,env,u).catch(()=>sonucSayfa('en',false,''));
  if(u.pathname==='/bildir'&&req.method==='POST')return bildir(req,env).catch(()=>new Response('hata',{status:500}));
  if(u.pathname==='/bildirim-kur')return kur(env).catch(()=>new Response('hata',{status:500}));
+ if(u.pathname.startsWith('/t/'))return kucuk(u,env).catch(()=>new Response('hata',{status:502}));
  if(u.pathname.startsWith('/pimg/')){
   const k=u.pathname.slice(6);
   if(!/^[\w.-]{1,120}$/.test(k))return new Response('bad',{status:400});
