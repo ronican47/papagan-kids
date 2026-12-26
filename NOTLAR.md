@@ -53,3 +53,4 @@ Kısıtlar:
 - Yönetim > 🌴 Tatil modu: siteyi kapat / şimdi aç, isteğe bağlı açılış günü (İstanbul 00:00'da kendiliğinden açılır), müşteriye not.
 - Ayar /api/cfg içinde tatil ve about.tatil olarak saklanır; panel kaydettikten sonra doğrular. API sunucusunun bu alanı sakladığı henüz gerçek hesapla denenmedi.
 - Ana Ekrana Ekle uygulamasında da geçerli. App Store uygulaması siteyi içinde açtığı için orada da geçerli (kullanıcı teyit etti).
+- Bekleyen (kullanıcı "şu an için kalsın" dedi): App Store uygulama logosu/ekran görüntüleri değişikliği. Yeni sürüm + Apple incelemesi gerekir; uygulamayı kimin yaptığı (firma/Ticimax?) henüz bilinmiyor. Hazırlanabilir: 1024x1024 PNG simge, tanıtım görselleri.
