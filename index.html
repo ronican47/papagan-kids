@@ -170,6 +170,7 @@ footer{background:var(--accent);color:#fff;font-size:.92rem;font-weight:600;padd
 .cml{max-height:38vh;overflow:auto}.cmi{padding:8px 0;border-bottom:1px solid var(--line)}.cmi p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.cmi small{color:var(--muted)}
 .promo{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 auto 10px;max-width:360px;padding:7px 12px;border-radius:12px;background:linear-gradient(135deg,#e11d2e,#ff6b2c);color:#fff;text-align:center;box-shadow:0 3px 10px rgba(225,29,46,.3);animation:prp 2.4s ease-in-out infinite}.promo b{font-size:1.15rem;font-weight:900;letter-spacing:.5px;line-height:1.1}.promo span{font-size:.78rem;font-weight:700;opacity:.95}@keyframes prp{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}@media (prefers-reduced-motion:reduce){.promo{animation:none}}
 .filters select{min-width:118px}.pcs{display:flex;flex-direction:column;gap:1px;font-size:.8rem;color:var(--muted);line-height:1.3}.pcs b{color:var(--text);font-weight:700}.pcs span::before{content:'• '}@media(max-width:600px){.pcs{font-size:.62rem}}
+#tatil{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg,#fff8f0);overflow:auto}#tatil .tatk{max-width:440px;text-align:center}#tatil img{border-radius:50%;box-shadow:0 4px 18px rgba(0,0,0,.15)}#tatil h1{font-size:1.9rem;margin:14px 0 8px}#tatil p{font-size:1.05rem;line-height:1.5;margin:0 0 10px}#tatil .tatm{font-weight:700;white-space:pre-line}#tatil .tatd{font-weight:800;color:#e11d2e}#tatil .btn{display:inline-block;margin-top:8px;text-decoration:none;padding:12px 20px}
 </style>
 </head>
 <body>
@@ -665,6 +666,26 @@ function repRender(n){var el=document.getElementById('repw');if(!el)return;el.in
 
 /* ===== v8: ayarlar, vitrinler, minimum sipariş ===== */
 var CFG={min:0,tiers:null,usd:0},CF='';
+/* ===== Tatil modu =====
+   Yönetim panelinden açılır (ayarlar: tatil={on,until,msg}). Açıkken müşteri sayfası kapalı ekranı gösterir;
+   "until" (YYYY-AA-GG) yazılmışsa o gün İstanbul saatiyle 00:00'da site kendiliğinden yeniden açılır. */
+var TATIL=null;
+function tatilAktif(t){if(!t||!t.on)return false;if(t.until){var d=new Date(t.until+'T00:00:00+03:00').getTime();if(d&&Date.now()>=d)return false}return true}
+function tatilTarih(t){try{return new Date(t.until+'T12:00:00+03:00').toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})}catch(e){return t.until}}
+
+var TATIL_T={tt:{tr:'Tatildeyiz 🌴',en:"We're on holiday 🌴",ru:'Мы в отпуске 🌴',ar:'نحن في إجازة 🌴',fr:'Nous sommes en vacances 🌴'},
+ ts:{tr:'Siparişlere kısa bir ara verdik. Anlayışınız için teşekkür ederiz.',en:'We have paused orders for a short while. Thank you for your understanding.',ru:'Мы ненадолго приостановили приём заказов. Спасибо за понимание.',ar:'أوقفنا استقبال الطلبات لفترة قصيرة. شكرًا لتفهمكم.',fr:'Nous avons suspendu les commandes pour une courte période. Merci de votre compréhension.'},
+ tb:{tr:'{0} tarihinde yeniden açılıyoruz.',en:'We reopen on {0}.',ru:'Мы снова откроемся {0}.',ar:'نعود للعمل في {0}.',fr:'Réouverture le {0}.'},
+ tw:{tr:'WhatsApp ile yazın',en:'Message us on WhatsApp',ru:'Написать в WhatsApp',ar:'راسلنا على واتساب',fr:'Écrivez-nous sur WhatsApp'}};
+function tatilYazi(k,a){var o=TATIL_T[k],s=o[LANG]||o.en;if(a)s=s.split('{0}').join(a);return s}
+function tatilUygula(t){TATIL=t||null;try{localStorage.setItem('pk_tatil',JSON.stringify(TATIL))}catch(e){}
+ var el=document.getElementById('tatil'),on=tatilAktif(TATIL);
+ if(!on){if(el){el.parentNode.removeChild(el);document.documentElement.style.overflow=''}return}
+ if(!el){el=document.createElement('div');el.id='tatil';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
+ el.innerHTML='<div class="tatk"><img src="'+LOGO1+'" alt="Papağan Kids Wear" width="96" height="96"><h1>'+esc(tatilYazi('tt'))+'</h1><p>'+esc(tatilYazi('ts'))+'</p>'+(TATIL.msg?'<p class="tatm">'+esc(TATIL.msg)+'</p>':'')+(TATIL.until?'<p class="tatd">'+esc(tatilYazi('tb',tatilTarih(TATIL)))+'</p>':'')+'<a class="btn pri" href="https://wa.me/905324851605" target="_blank" rel="noopener">💬 '+esc(tatilYazi('tw'))+'</a></div>';
+ document.documentElement.style.overflow='hidden'}
+try{tatilUygula(JSON.parse(localStorage.getItem('pk_tatil')||'null'))}catch(e){}
+
 function minNeed(){var m=CUST&&CUST.min>0?CUST.min:(CFG.min||0);return m>0?m:0}
 function minHtml(n){var mn=minNeed(),s=document.getElementById('send');if(s)s.classList.toggle('dis',n>0&&n<mn);
  return n>0&&n<mn?'<small style="display:block;font-weight:800;color:#c92a2a;margin-top:4px">'+T('minm',[mn,mn-n])+'</small>':''}
@@ -1368,7 +1389,7 @@ function capPhoto(u,code){return fetchImg(u).then(function(bl){return (window.cr
 /* ===== v8 geç blok ===== */
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cf]');if(!b)return;var f=b.getAttribute('data-cf');CF=CF===f?'':f;render()});
 (function(){var s=$('send'),old=s.onclick;s.onclick=function(e){var n=0;Object.keys(cart).forEach(function(k){n+=cart[k]>0?cart[k]:0});var mn=minNeed();if(mn&&n<mn){e.preventDefault();toast(T('minm',[mn,mn-n]));return}return old.call(this,e)}})();
-if(API)api('/api/cfg').then(function(j){if(!j)return;CFG.min=+j.min||0;CFG.usd=+j.usd||0;CFG.wa=Array.isArray(j.wa)?j.wa:[];CFG.about=j.about||{};try{renderAbout()}catch(e){}
+if(API)api('/api/cfg').then(function(j){if(!j)return;CFG.min=+j.min||0;CFG.usd=+j.usd||0;CFG.wa=Array.isArray(j.wa)?j.wa:[];CFG.about=j.about||{};CFG.tatil=j.tatil||(j.about&&j.about.tatil)||null;try{tatilUygula(CFG.tatil)}catch(e){}try{renderAbout()}catch(e){}
  if(Array.isArray(j.tiers)&&j.tiers.length){var t=j.tiers.filter(function(x){return x&&x.min>=1&&x.pct>=1}).map(function(x){return {min:+x.min,pct:+x.pct}}).sort(function(a,b){return a.min-b.min});if(t.length)TIERS=t}
  all()}).catch(function(){});
 render();
