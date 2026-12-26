@@ -9,7 +9,7 @@
   - (c) Hiçbiri. Son cevap "Ç" oldu (c olarak anlaşıldı), ama sonra "güncel siteye nasıl ekleriz" diye soruldu. Yarın netleştirilecek.
 - İş akışı: güncel `main`'i temel al → özelliği ekle → 5 dilde, telefon ve bilgisayarda test et → önizleme gönder → onay gelirse `main`'e kaydet.
 - iyzico güvenlik anahtarı yenilendi. Cloudflare'deki `IYZICO_SECRET_KEY` değerinin yeni anahtarla aynı olduğu bir deneme ödemesiyle kontrol edilmeli.
-- DÜZELTME (26.12.2026): Kullanıcının App Store'da (Apple) uygulaması VAR. Bunu unutma. Adı, bağlantısı ve hangi Apple hesabında olduğu henüz bilinmiyor (ustunkereste Gmail'inde App Store Connect e-postası bulunamadı; başka hesapta olabilir). Kullanıcıdan uygulama adı/bağlantısı istendi.
+- DÜZELTME (26.12.2026): Kullanıcının App Store'da (Apple) uygulaması VAR. Bunu unutma. App Store: "papagan kids wear", https://apps.apple.com/app/id6813002448, geliştirici MEHMET HUSEYIN CEBE, Alışveriş kategorisi, 6 MB, iOS 17.6+, Copyright Papagankids.com. Kullanıcıya göre uygulama web sayfasına bağlı, yani siteyi içinde açıyor. Bu yüzden siteye yapılan her değişiklik (tatil modu dahil) uygulamaya da yansır. App Store Connect e-postaları ustunkereste Gmail'inde yok; başka hesapta olabilir.
 - Ayrıca site "Ana Ekrana Ekle" ile de kurulabiliyor (sw.js önbellek tutmaz, her açılışta canlı siteyi yükler).
 
 ## Facebook sayfası (KİDS WEAR, 4 takipçi)
@@ -52,4 +52,4 @@ Kısıtlar:
 ## 26.12.2026 – Tatil modu (canlıda, main 51a7933)
 - Yönetim > 🌴 Tatil modu: siteyi kapat / şimdi aç, isteğe bağlı açılış günü (İstanbul 00:00'da kendiliğinden açılır), müşteriye not.
 - Ayar /api/cfg içinde tatil ve about.tatil olarak saklanır; panel kaydettikten sonra doğrular. API sunucusunun bu alanı sakladığı henüz gerçek hesapla denenmedi.
-- Ana Ekrana Ekle uygulamasında da geçerli. App Store uygulamasında geçerli olması, o uygulamanın siteyi içinde açmasına bağlı: henüz doğrulanmadı.
+- Ana Ekrana Ekle uygulamasında da geçerli. App Store uygulaması siteyi içinde açtığı için orada da geçerli (kullanıcı teyit etti).
