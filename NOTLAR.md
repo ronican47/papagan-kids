@@ -60,3 +60,8 @@ Kısıtlar:
 - Ticimaxtan 18.12 tebligatından sonra yanıt yok. Gmailde Ticimax faturası/yenileme e-postası bulunamadı. Paket büyük ihtimalle Temmuz 2026da başladı; yıllıksa yenileme ~Temmuz 2027 (sözleşmeden teyit edilmeli).
 - Yarınki takip e-postasına eklenecek: otomatik yenileme yapılmaması, kayıtlı kartın silinmesi, fesih teyidinin yazılı verilmesi, EPP kodu + kilidin kaldırılması.
 - Kullanıcıya önerildi: Ticimax panelinde kayıtlı kartı silmek / bankadan Ticimax düzenli ödeme talimatını kapattırmak.
+
+## 27.12.2026 – Haftalık Facebook kontrolü
+- API: 16 model. Yeni: K 042 (ilk kez paylaşılıyor). Listeden çıkan yok; planlı 9 paylaşım (28.12–4.1) geçerli, fiyat içermedikleri için değişiklik gerekmedi.
+- Yeni planlanan (16:00 UTC, fiyat + site bağlantısıyla): 5.1 K 042, 6.1 B 0143, 7.1 K 027, 8.1 B 0142, 9.1 K012, 10.1 415. Plan 10.01.2027ye kadar dolu.
+- Son 7 gün yorum: yok. Kullanıcının yapması gereken bir şey yok.
