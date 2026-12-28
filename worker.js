@@ -98,7 +98,7 @@ async function odemeSonuc(req,env,u){
   await Promise.all(String(SOHBET(env)).split(',').map(x=>x.trim()).filter(Boolean).map(c=>tg(env,'sendMessage',{chat_id:c,text:t}).catch(()=>0)))}
  return sonucSayfa(l,ok,no,tut)}
 /* Her yanıta güvenlik başlıkları: başka sitede gizlice gömülemez, hep https, tarayıcı türü tahmin etmez */
-const GUV={'X-Frame-Options':'SAMEORIGIN','Content-Security-Policy':"frame-ancestors 'self'",'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Strict-Transport-Security':'max-age=31536000','Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()'};
+const GUV={'X-Frame-Options':'SAMEORIGIN','Content-Security-Policy':"frame-ancestors 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests",'Cross-Origin-Opener-Policy':'same-origin-allow-popups','X-Permitted-Cross-Domain-Policies':'none','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Strict-Transport-Security':'max-age=31536000','Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()'};
 /* ===== Küçük fotoğraf: /t/<genişlik>/<foto> =====
    Sayfadaki kartlar asıl fotoğrafın (500 KB - 2 MB) küçültülmüş WebP kopyasını gösterir; asıl fotoğraf değişmez,
    büyütme, indirme ve WhatsApp paylaşımı yine asıl dosyayı kullanır. Küçültme Cloudflare Images (IMAGES) ile yapılır;
@@ -121,10 +121,19 @@ async function kucuk(u,env){
 export default{async fetch(req,env){
  const r=await yanit(req,env),h=new Headers(r.headers);
  for(const k in GUV)if(!h.has(k))h.set(k,GUV[k]);
- if(/^\/yonetim(\.html)?\/?$/i.test(new URL(req.url).pathname))h.set('X-Robots-Tag','noindex, nofollow');
+ if(/^\/yonetim(\.html)?\/?$/i.test(new URL(req.url).pathname)){h.set('X-Robots-Tag','noindex, nofollow');h.set('Cache-Control','no-store')}
  return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h})}};
+/* Hız sınırı: aynı internet adresinden dakikada en çok 20 ödeme/sipariş/kurulum isteği (bot ve kötüye kullanıma karşı).
+   Cloudflare'in ücretsiz Rate Limiting özelliği (HIZ); yoksa ya da hata verirse istek normal işlenir. */
+const SINIRLI=/^\/(odeme|bildir|bildirim-kur)$/;
+async function hizAsildi(req,env,u){
+ if(!env.HIZ||!SINIRLI.test(u.pathname))return false;
+ try{const {success}=await env.HIZ.limit({key:(req.headers.get('CF-Connecting-IP')||'x')+':'+u.pathname});return !success}catch(e){return false}}
 async function yanit(req,env){
  const u=new URL(req.url);
+ if(await hizAsildi(req,env,u))return new Response('Çok fazla istek. Bir dakika sonra tekrar deneyin.',{status:429,headers:{'Content-Type':'text/plain; charset=utf-8','Retry-After':'60'}});
+ /* Gizli/iç dosyalar asla verilmez */
+ if(/(^|\/)(\.git|\.env|\.wrangler|node_modules|ai-worker)(\/|$)|\.(md|toml|jsonc|bak|log)$/i.test(u.pathname))return new Response('Bulunamadı',{status:404});
  if(u.pathname==='/odeme/acik')return js({acik:!!(env.IYZICO_API_KEY&&env.IYZICO_SECRET_KEY)});
  if(u.pathname==='/odeme'&&req.method==='POST')return odemeBaslat(req,env,u).catch(()=>js({err:'hata'},500));
  if(u.pathname==='/odeme/sonuc')return odemeSonuc(req,env,u).catch(()=>sonucSayfa('en',false,''));

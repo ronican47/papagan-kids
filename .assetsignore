@@ -6,3 +6,6 @@ README.md
 node_modules
 worker.js
 .wrangler
+NOTLAR.md
+ai-worker
+*.md
