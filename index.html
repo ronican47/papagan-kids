@@ -864,10 +864,10 @@ function admLogin(msg){
   .then(function(j){TOK=j.token;ME=j.user;try{localStorage.setItem('pkw_t',TOK);localStorage.setItem('pkw_u',ME)}catch(e){}admBtn();admOpen()})
   .catch(function(e){$('lm').textContent=e.message||'Bağlantı hatası'})}}
 function admReset(t){
- adm.innerHTML='<div class="panel"><h2>Yeni şifre belirle</h2><div class="f" style="grid-template-columns:1fr"><div><label>Yeni şifre (en az 6 karakter)</label><input id="np" type="password" autocomplete="new-password" autocapitalize="off"></div><div><label>Yeni şifre (tekrar)</label><input id="np2" type="password" autocomplete="new-password" autocapitalize="off"></div></div><p class="meta" id="lm" style="color:#c92a2a"></p><div class="row"><button class="btn pri" id="rs">Şifreyi kaydet</button></div></div>';
+ adm.innerHTML='<div class="panel"><h2>Yeni şifre belirle</h2><div class="f" style="grid-template-columns:1fr"><div><label>Yeni şifre (en az 12 karakter)</label><input id="np" type="password" autocomplete="new-password" autocapitalize="off"></div><div><label>Yeni şifre (tekrar)</label><input id="np2" type="password" autocomplete="new-password" autocapitalize="off"></div></div><p class="meta" id="lm" style="color:#c92a2a"></p><div class="row"><button class="btn pri" id="rs">Şifreyi kaydet</button></div></div>';
  adm.classList.add('on');
  $('rs').onclick=function(){var m=$('lm'),p=$('np').value;m.style.color='#c92a2a';
-  if(p.length<6){m.textContent='Şifre en az 6 karakter olmalı.';return}
+  if(p.length<12){m.textContent='Şifre en az 12 karakter olmalı.';return}
   if(p!==$('np2').value){m.textContent='Şifreler aynı değil.';return}
   api('/api/reset/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:t,p:p})})
   .then(function(){try{history.replaceState(null,'',location.pathname)}catch(e){}admLogin('Şifre değişti. Yeni şifrenizle giriş yapın.');$('lm').style.color='#2b8a3e'})
@@ -1316,7 +1316,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  upd();if(ok){toast(T('repd'));$('sheet').classList.add('on')}});
 function orderLines(){var L=[];Object.keys(cart).map(cparse).filter(Boolean).forEach(function(x){var c=cart[x.k];if(!(c>0))return;var p=x.p,col=x.ci>=0&&p.imgs&&p.imgs[x.ci]?'Foto '+(x.ci+1):'';L.push({c:p.code,n:p.name,col:col,k:c,q:c*pk(p),l:Math.round(p.price*pk(p)*c*100)/100})});return L}
 function registerOrder(){var L=orderLines(),n=0,sum=0;L.forEach(function(x){n+=x.k;sum+=x.l});var pc=Math.max(discPct(n),CUST?CUST.pct:0);
- var body={n:($('on').value||'').trim(),c:(($('oc').getAttribute('data-iso')&&$('oc').value)?cname($('oc').getAttribute('data-iso'),'tr'):($('oc').value||'')).trim(),ph:($('ot')?$('ot').value:'').trim(),cust:CUST?CUST.name:'',lines:L,sum:Math.round(sum*100)/100,pc:pc,total:Math.round(sum*(100-pc))/100,hp:''};
+ var body={n:($('on').value||'').trim(),c:(($('oc').getAttribute('data-iso')&&$('oc').value)?cname($('oc').getAttribute('data-iso'),'tr'):($('oc').value||'')).trim(),ph:($('ot')?$('ot').value:'').trim(),cust:CUST?CUST.name:'',cid:CUST?CUST.id:'',lines:L,sum:Math.round(sum*100)/100,pc:pc,total:Math.round(sum*(100-pc))/100,hp:''};
  var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},4000);
  return api('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined}).then(function(j){clearTimeout(tm);if(j&&j.no)try{var bb=JSON.stringify({no:j.no,n:body.n,c:body.c,ph:body.ph,lines:L});if(!(navigator.sendBeacon&&navigator.sendBeacon('/bildir',bb)))fetch('/bildir',{method:'POST',body:bb,keepalive:true}).catch(function(){})}catch(x){}return j&&j.no?j.no:''}).catch(function(){clearTimeout(tm);return ''})}
 var SENDING=0;

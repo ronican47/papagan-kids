@@ -4,5 +4,7 @@
   "main": "worker.js",
   "assets": { "directory": "./", "binding": "ASSETS" },
   "images": { "binding": "IMAGES" },
+  "durable_objects": { "bindings": [ { "name": "KAYIT", "class_name": "Kayit" } ] },
+  "migrations": [ { "tag": "v1", "new_sqlite_classes": ["Kayit"] } ],
   "ratelimits": [ { "name": "HIZ", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } } ]
 }
