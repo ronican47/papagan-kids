@@ -70,6 +70,11 @@ Kısıtlar:
 - 5–10 Ocak'taki 6 planlı paylaşımdan fiyat, beden ve site adresi çıkarıldı; her birinde tam 3 hashtag (kullanıcı kuralı 24 ve 28 Aralık).
 - Haftalık Facebook görevi (trig_0136wGby...) bu kurallara göre güncellendi; artık fiyat/site eklemeyecek.
 
-## Güvenlik listesi (bekliyor)
+## Güvenlik (28.12.2026, canlıda: main c47c51e)
+- Hız sınırı (HIZ, dakikada 20): /odeme, /bildir, /bildirim-kur. Gizli dosya engeli (.md, .toml, .jsonc, ai-worker, .git). Ek CSP (object-src none, base-uri self, upgrade-insecure-requests), COOP. Yönetim sayfası no-store.
+- Yapılamayan: Cloudflare alan adı ayarları (bağlantının zone izni yok); yönetici girişine kilit (API worker kodu depoda yok).
+- Kullanıcının yapacağı: iki adımlı doğrulama (Cloudflare, GitHub, Namecheap, Gmail, Facebook, Instagram), güçlü panel şifresi.
+
+## Güvenlik listesi (eski not)
 - Liste başka sohbette (Papağan katalog sitesi projesi) "Bilgisayarda güvenlik listesini uygula" görevi olarak duruyor; içeriği bu oturumdan okunamadı.
 - Kullanıcı 28.12'de "Papağan sayfasının güvenliği için" dedi; bilgisayar başında adım adım yapılacak.
