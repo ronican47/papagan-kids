@@ -3,5 +3,6 @@
   "compatibility_date": "2026-01-01",
   "main": "worker.js",
   "assets": { "directory": "./", "binding": "ASSETS" },
-  "images": { "binding": "IMAGES" }
+  "images": { "binding": "IMAGES" },
+  "ratelimits": [ { "name": "HIZ", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } } ]
 }
