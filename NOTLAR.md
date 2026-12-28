@@ -65,3 +65,11 @@ Kısıtlar:
 - API: 16 model. Yeni: K 042 (ilk kez paylaşılıyor). Listeden çıkan yok; planlı 9 paylaşım (28.12–4.1) geçerli, fiyat içermedikleri için değişiklik gerekmedi.
 - Yeni planlanan (16:00 UTC, fiyat + site bağlantısıyla): 5.1 K 042, 6.1 B 0143, 7.1 K 027, 8.1 B 0142, 9.1 K012, 10.1 415. Plan 10.01.2027ye kadar dolu.
 - Son 7 gün yorum: yok. Kullanıcının yapması gereken bir şey yok.
+
+## 28.12.2026 Facebook planı düzeltildi
+- 5–10 Ocak'taki 6 planlı paylaşımdan fiyat, beden ve site adresi çıkarıldı; her birinde tam 3 hashtag (kullanıcı kuralı 24 ve 28 Aralık).
+- Haftalık Facebook görevi (trig_0136wGby...) bu kurallara göre güncellendi; artık fiyat/site eklemeyecek.
+
+## Güvenlik listesi (bekliyor)
+- Liste başka sohbette (Papağan katalog sitesi projesi) "Bilgisayarda güvenlik listesini uygula" görevi olarak duruyor; içeriği bu oturumdan okunamadı.
+- Kullanıcı 28.12'de "Papağan sayfasının güvenliği için" dedi; bilgisayar başında adım adım yapılacak.
