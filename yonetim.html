@@ -171,7 +171,7 @@ footer{background:var(--accent);color:#fff;font-size:.92rem;font-weight:600;padd
 .hs input{width:100%;padding:14px 16px;border-radius:14px;border:2px solid #f0c9a8;background:var(--card);color:var(--text);font-size:1.05rem;margin:0 0 14px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
 .cml{max-height:38vh;overflow:auto}.cmi{padding:8px 0;border-bottom:1px solid var(--line)}.cmi p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.cmi small{color:var(--muted)}
 .filters select{min-width:118px}.pcs{display:flex;flex-direction:column;gap:1px;font-size:.8rem;color:var(--muted);line-height:1.3}.pcs b{color:var(--text);font-weight:700}.pcs span::before{content:'• '}@media(max-width:600px){.pcs{font-size:.62rem}}
-.kh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 12px}.kh h2{margin:0}.kur{font-weight:800;font-size:.95rem;padding:7px 12px;border-radius:999px;background:rgba(37,211,102,.14);color:#25d366;border:1px solid rgba(37,211,102,.35);white-space:nowrap}
+.kh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 12px}.kh h2{margin:0}.kh .kcv{display:grid;grid-template-columns:auto auto;gap:4px 6px;align-items:center;font-weight:800;font-size:.85rem;padding:6px 8px;border-radius:12px;background:rgba(37,211,102,.14);color:#25d366;border:1px solid rgba(37,211,102,.35);max-width:100%}.kh .kcv>span[aria-hidden]{display:none}.kh .kcv input,.kh .kcv select{width:auto;min-width:0;height:auto;margin:0;padding:4px 6px;border-radius:8px;border:1px solid rgba(37,211,102,.45);background:transparent;color:inherit;font:inherit;line-height:1.2;box-shadow:none}.kh .kcv input{width:58px;text-align:right}.kh .kcv select option{color:#222}.kh #kco{grid-column:1/-1;white-space:nowrap;font-size:.8rem;text-align:center}.kh{flex-wrap:nowrap}.kh h2{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -183,7 +183,7 @@ footer{background:var(--accent);color:#fff;font-size:.92rem;font-weight:600;padd
 <h1 class="sr" data-i="h1">İMALAT TOPTAN SATIŞ MAĞAZASI</h1><div class="mit gz"><b data-i="mit">Made in Turkey</b><svg width="26" height="17" viewBox="0 0 30 20" aria-hidden="true" style="border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15)"><rect width="30" height="20" fill="#E30A17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.4" cy="10" r="4" fill="#E30A17"/><path fill="#fff" d="M16.5 10l4.3-1.4-2.7 3.7v-4.6l2.7 3.7z"/></svg></div><div class="trt gz" id="trt"></div>
 <p id="cb" style="display:none;margin:0 0 14px;font-weight:700;color:var(--wa)"></p><div class="hs"><input id="hq" type="search" inputmode="search" autocomplete="off" placeholder="🔍 Model kodunu yazın (örn. B0113)" data-ip="hsearch" aria-label="Search"><div id="hqr"></div></div><div class="row gz"><a class="btn pri gz" href="#katalog" data-i="view">Modelleri gör</a><button class="btn tg gz" id="nfy" data-i="nfy">🔔 Yeni modelden haber ver</button></div>
 </section>
-<div class="cvr"><div class="colls" id="colls"></div><span id="vis"></span></div><div id="repw"></div><div class="ns" id="newstrip"></div><div class="kh"><h2 id="katalog" data-i="models">Modeller</h2><span id="usdtl" class="kur" dir="ltr"></span></div>
+<div class="cvr"><div class="colls" id="colls"></div><span id="vis"></span></div><div id="repw"></div><div class="ns" id="newstrip"></div><div class="kh"><h2 id="katalog" data-i="models">Modeller</h2><div class="kcv" dir="ltr" id="kcv"><span aria-hidden="true">💱</span><input id="kca" type="text" inputmode="decimal" value="1" aria-label="Tutar"><select id="kcc" aria-label="Para birimi"><option value="usd">$ USD</option><option value="eur">€ EUR</option><option value="try">₺ TL</option></select><span id="kco"></span></div></div>
 <div class="filters">
 <input id="q" type="search" placeholder="Ara (kod, model…)" data-ip="search" aria-label="Ara">
 <select id="age" aria-label="Yaş"><option value="">Tüm yaşlar</option></select>
@@ -544,7 +544,15 @@ var GL={get kiz(){return T('girl')},get erkek(){return T('boy')},get unisex(){re
 function gnd(p){return p.gender||(/k[ıi]z/i.test(p.name||'')?(/erkek/i.test(p.name||'')?'unisex':'kiz'):(/erkek/i.test(p.name||'')?'erkek':''))}
 function num(v){var x=parseFloat(String(v).replace(',','.'));return isNaN(x)?0:x}
 /* kurlar */
-function renderRates(){var r=D.rates;if(CFG.usd>0)r.usd=CFG.usd;var ku=document.getElementById('usdtl');if(ku)ku.textContent=r.usd>0?'💵 1 $ = '+(+r.usd).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+' ₺':'';
+function kcv(){var o=document.getElementById('kco'),a=document.getElementById('kca'),c=document.getElementById('kcc');if(!o||!a||!c)return;
+ var r=D.rates,u=CFG.usd>0?CFG.usd:+r.usd,e=+r.eur;if(!(u>0)||!(e>0)){document.getElementById('kcv').style.display='none';return}
+ var v=parseFloat(String(a.value).replace(/\s/g,'').replace(',','.'))||0,tl=c.value==='usd'?v*u:c.value==='eur'?v*e:v;
+ var f=function(x){return x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})},p=[];
+ if(c.value!=='try')p.push(f(tl)+' ₺');if(c.value!=='usd')p.push(f(tl/u)+' $');if(c.value!=='eur')p.push(f(tl/e)+' €');
+ o.textContent='= '+p.join(' · ')}
+document.addEventListener('input',function(x){if(x.target&&x.target.id==='kca')kcv()});
+document.addEventListener('change',function(x){if(x.target&&x.target.id==='kcc')kcv()});
+function renderRates(){var r=D.rates;if(CFG.usd>0)r.usd=CFG.usd;kcv();
  var c=[['USD/TL',n2(r.usd)+' ₺'],['EUR/TL',n2(r.eur)+' ₺'],['EUR/USD',(r.eur/r.usd).toFixed(4).replace('.',LANG==='en'?'.':',')],[T('gold'),Math.round(r.gold).toLocaleString(LOC())+' ₺'],[T('ons'),Math.round(r.ons).toLocaleString(LOC())+' $']];
  $('rates').innerHTML=c.map(function(x){return '<div class="rc"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join('')+'<div class="rc"><span>'+T('upd')+'</span><b style="font-size:.8rem">'+esc(r.date)+'</b></div>'}
 /* sosyal */
