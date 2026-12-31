@@ -864,10 +864,10 @@ function admLogin(msg){
   .then(function(j){TOK=j.token;ME=j.user;try{localStorage.setItem('pkw_t',TOK);localStorage.setItem('pkw_u',ME)}catch(e){}admBtn();admOpen()})
   .catch(function(e){$('lm').textContent=e.message||'Bağlantı hatası'})}}
 function admReset(t){
- adm.innerHTML='<div class="panel"><h2>Yeni şifre belirle</h2><div class="f" style="grid-template-columns:1fr"><div><label>Yeni şifre (en az 6 karakter)</label><input id="np" type="password" autocomplete="new-password" autocapitalize="off"></div><div><label>Yeni şifre (tekrar)</label><input id="np2" type="password" autocomplete="new-password" autocapitalize="off"></div></div><p class="meta" id="lm" style="color:#c92a2a"></p><div class="row"><button class="btn pri" id="rs">Şifreyi kaydet</button></div></div>';
+ adm.innerHTML='<div class="panel"><h2>Yeni şifre belirle</h2><div class="f" style="grid-template-columns:1fr"><div><label>Yeni şifre (en az 12 karakter)</label><input id="np" type="password" autocomplete="new-password" autocapitalize="off"></div><div><label>Yeni şifre (tekrar)</label><input id="np2" type="password" autocomplete="new-password" autocapitalize="off"></div></div><p class="meta" id="lm" style="color:#c92a2a"></p><div class="row"><button class="btn pri" id="rs">Şifreyi kaydet</button></div></div>';
  adm.classList.add('on');
  $('rs').onclick=function(){var m=$('lm'),p=$('np').value;m.style.color='#c92a2a';
-  if(p.length<6){m.textContent='Şifre en az 6 karakter olmalı.';return}
+  if(p.length<12){m.textContent='Şifre en az 12 karakter olmalı.';return}
   if(p!==$('np2').value){m.textContent='Şifreler aynı değil.';return}
   api('/api/reset/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:t,p:p})})
   .then(function(){try{history.replaceState(null,'',location.pathname)}catch(e){}admLogin('Şifre değişti. Yeni şifrenizle giriş yapın.');$('lm').style.color='#2b8a3e'})
@@ -1316,7 +1316,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  upd();if(ok){toast(T('repd'));$('sheet').classList.add('on')}});
 function orderLines(){var L=[];Object.keys(cart).map(cparse).filter(Boolean).forEach(function(x){var c=cart[x.k];if(!(c>0))return;var p=x.p,col=x.ci>=0&&p.imgs&&p.imgs[x.ci]?'Foto '+(x.ci+1):'';L.push({c:p.code,n:p.name,col:col,k:c,q:c*pk(p),l:Math.round(p.price*pk(p)*c*100)/100})});return L}
 function registerOrder(){var L=orderLines(),n=0,sum=0;L.forEach(function(x){n+=x.k;sum+=x.l});var pc=Math.max(discPct(n),CUST?CUST.pct:0);
- var body={n:($('on').value||'').trim(),c:(($('oc').getAttribute('data-iso')&&$('oc').value)?cname($('oc').getAttribute('data-iso'),'tr'):($('oc').value||'')).trim(),ph:($('ot')?$('ot').value:'').trim(),cust:CUST?CUST.name:'',lines:L,sum:Math.round(sum*100)/100,pc:pc,total:Math.round(sum*(100-pc))/100,hp:''};
+ var body={n:($('on').value||'').trim(),c:(($('oc').getAttribute('data-iso')&&$('oc').value)?cname($('oc').getAttribute('data-iso'),'tr'):($('oc').value||'')).trim(),ph:($('ot')?$('ot').value:'').trim(),cust:CUST?CUST.name:'',cid:CUST?CUST.id:'',lines:L,sum:Math.round(sum*100)/100,pc:pc,total:Math.round(sum*(100-pc))/100,hp:''};
  var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},4000);
  return api('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined}).then(function(j){clearTimeout(tm);if(j&&j.no)try{var bb=JSON.stringify({no:j.no,n:body.n,c:body.c,ph:body.ph,lines:L});if(!(navigator.sendBeacon&&navigator.sendBeacon('/bildir',bb)))fetch('/bildir',{method:'POST',body:bb,keepalive:true}).catch(function(){})}catch(x){}return j&&j.no?j.no:''}).catch(function(){clearTimeout(tm);return ''})}
 var SENDING=0;
@@ -1770,6 +1770,41 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(used){show(st.p,st.c);if(!st.p||true){go.disabled=true;go.style.opacity=.5;if(!st.p)rs.textContent=L.no+' '+L.al}return}
   go.onclick=function(){go.disabled=true;go.style.opacity=.5;var i=pick(),R=360*5-(i+.5)*60+(Math.random()-.5)*34,w=$('whw');w.style.transition=RM?'transform .4s':'transform 4.4s cubic-bezier(.12,.62,.1,1)';w.style.transform='rotate('+R+'deg)';
    setTimeout(function(){var p=SEG[i].p,c=p?code(p):'';wr('pkw_wh',{d:td,p:p,c:c});if(p){var old=rd('pkw_whw',null);if(!old||Date.now()>old.e||p>=old.p)wr('pkw_whw',{p:p,c:c,e:ex().getTime()});window.__confetti(130)}show(p,c)},RM?500:4600)}}
+}catch(e){}})();
+/* ===== Yılbaşı: Piko'nun kutlama videosu (3 Ocak'tan sonra kendiliğinden kalkar) ===== */
+(function(){try{
+ var d0=new Date(),y0=d0.getFullYear(),son=new Date(2027,0,4);
+ if(d0<new Date(2026,11,28)||d0>=son)return;
+ var PX={tr:['Piko\'dan yeni yıl mesajı var!','İzlemek için dokun','Mutlu yıllar 2027!','Tekrar izle','Kapat','Video açılamadı. Bağlantını kontrol edip tekrar dene.'],
+  en:['Piko has a New Year message!','Tap to watch','Happy New Year 2027!','Watch again','Close','The video didn\'t open. Check your connection and try again.'],
+  fr:['Piko a un message pour le Nouvel An !','Touche pour regarder','Bonne année 2027 !','Revoir','Fermer','La vidéo ne s\'ouvre pas. Vérifie ta connexion et réessaie.'],
+  ar:['رسالة من بيكو بمناسبة السنة الجديدة!','اضغط للمشاهدة','سنة 2027 سعيدة!','شاهد مرة أخرى','إغلاق','تعذّر فتح الفيديو. تحقق من الاتصال وحاول مجدداً.'],
+  ru:['Пико поздравляет с Новым годом!','Нажмите, чтобы посмотреть','С Новым 2027 годом!','Смотреть ещё раз','Закрыть','Видео не открылось. Проверьте соединение и попробуйте снова.']};
+ function P(){return PX[window.LANG]||PX.en}
+ var af=document.querySelector('.afd');if(!af)return;
+ var st=document.createElement('style');st.textContent='#pyk{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:8px 14px 8px 8px;border:0;border-radius:16px;background:linear-gradient(100deg,#8f0c18,#c9202b);color:#fff;font-family:inherit;text-align:start;cursor:pointer;box-shadow:0 3px 10px rgba(143,12,24,.28)}[dir=rtl] #pyk{padding:8px 8px 8px 14px}#pyk:focus-visible,#pyv button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}#pyk .r{position:relative;flex:none;width:58px;height:74px;border-radius:11px;background:url(img/piko-2027.webp) 50% 62%/cover;box-shadow:0 0 0 2px #ffd23f}#pyk .r:after,#pyv .o:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-38%,-50%);border-style:solid;border-color:transparent transparent transparent #fff;border-width:10px 0 10px 16px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}#pyk b{display:block;font-size:1rem;line-height:1.3}#pyk .a{font-size:.85rem;opacity:.92}#pyv{position:fixed;inset:0;z-index:65;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));background:rgba(20,5,8,.93)}#pyv .k{position:relative;height:min(calc(100dvh - 120px),calc((100vw - 28px)*16/9));aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000 url(img/piko-2027.webp) center/cover}#pyv video{width:100%;height:100%;display:block;object-fit:cover;opacity:0}#pyv video.on{opacity:1}#pyv .o{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border:0;border-radius:50%;background:rgba(201,32,43,.92);cursor:pointer}#pyv .o:after{border-width:15px 0 15px 25px}#pyv .y .o{pointer-events:none;background:none;border:5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:pyd .9s linear infinite}#pyv .y .o:after{display:none}#pyv .p .o{display:none}#pyv .m{position:absolute;left:12px;right:12px;bottom:14px;padding:9px 12px;border-radius:12px;background:rgba(0,0,0,.78);color:#fff;font-size:.88rem;text-align:center}#pyv .m:empty{display:none}#pyv .x{border:0;border-radius:99px;background:#fff;color:#8f0c18;font:700 1rem/1 system-ui,sans-serif;padding:14px 30px;cursor:pointer}@keyframes pyd{to{transform:rotate(1turn)}}';document.head.appendChild(st);
+ var k=document.createElement('button');k.type='button';k.id='pyk';k.innerHTML='<span class="r" aria-hidden="true"></span><span><b></b><span class="a"></span></span>';af.parentNode.insertBefore(k,af.nextSibling);
+ var ld='';function yaz(){if(ld===window.LANG&&ld)return;ld=window.LANG;var t=P();k.querySelector('b').textContent=t[0];k.querySelector('.a').textContent=t[1]}yaz();
+ var url='';
+ k.onclick=function(){
+  var t=P(),o=document.createElement('div');o.id='pyv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',t[0]);
+  o.innerHTML='<div class="k y"><video playsinline preload="none"></video><button type="button" class="o"></button><div class="m" role="status"></div></div><button type="button" class="x"></button>';
+  var q=o.querySelector('.k'),v=o.querySelector('video'),b=o.querySelector('.o'),m=o.querySelector('.m'),x=o.querySelector('.x'),ac=true;x.textContent=t[4];b.setAttribute('aria-label',t[1]);document.body.appendChild(o);x.focus();
+  var ov=document.body.style.overflow;document.body.style.overflow='hidden';
+  function kapat(){ac=false;v.pause();o.remove();document.body.style.overflow=ov;document.removeEventListener('keydown',ky);k.focus()}
+  function ky(e){if(e.key==='Escape')kapat();else if(e.key==='Tab'){var l=q.className==='k'?[b,x]:[x],i=l.indexOf(document.activeElement);e.preventDefault();l[(i+1)%l.length].focus()}}
+  document.addEventListener('keydown',ky);x.onclick=kapat;o.onclick=function(e){if(e.target===o)kapat()};
+  /* ses izni dokunuş anında alınır; telefon yine de izin vermezse oynat düğmesi çıkar */
+  function oyna(){var p=v.play();if(p&&p.catch)p.catch(function(){if(ac&&v.paused)q.className='k'})}
+  v.onplaying=function(){v.classList.add('on');q.className='k p';m.textContent=''};
+  v.onended=function(){q.className='k';b.setAttribute('aria-label',t[3]);if(window.__confetti)window.__confetti(110)};
+  function getir(){q.className='k y';m.textContent='';
+   (url?Promise.resolve(url):fetch('video/piko-2027.mp4').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(f){return url=URL.createObjectURL(new Blob([f],{type:'video/mp4'}))}))
+   .then(function(u){if(!ac)return;v.src=u;oyna()}).catch(function(){if(!ac)return;q.className='k';m.textContent=t[5]})}
+  b.onclick=function(){v.src?oyna():getir()};getir()};
+ /* gece yarısı: ekranı açık olanlara konfeti */
+ var kutla=d0.getMonth()===0;
+ setInterval(function(){yaz();var d=new Date();if(!kutla&&d.getFullYear()>y0){kutla=true;if(window.__confetti)window.__confetti(150)}if(d>=son)k.style.display='none'},1000);
 }catch(e){}})();
 </script>
 </body>

@@ -9,6 +9,16 @@ const kis=(v,n)=>String(v==null?'':v).replace(/[\u0000-\u001f]+/g,' ').trim().sl
 async function birKez(k,sn){const c=caches.default,r=new Request('https://www.papagankids.com/__bir/'+encodeURIComponent(k));
  if(await c.match(r))return false;
  await c.put(r,new Response('1',{headers:{'Cache-Control':'public, max-age='+sn}}));return true}
+/* Kalıcı kayıt (Durable Object): ödenen ve bildirilen siparişler önbellek silinse de unutulmaz.
+   İlk yazan {ilk:true} alır; sonrakiler ilk yazılan değeri görür. Aynı anda gelen istekler sırayla işlenir. */
+export class Kayit{
+ constructor(ctx){this.s=ctx.storage}
+ async fetch(req){const {is,v}=await req.json();
+  if(is==='bak')return Response.json({v:await this.s.get('v')??null});
+  if(is==='say'){const n=(await this.s.get('n')||0)+1;await this.s.put('n',n);return Response.json({n})}
+  const e=await this.s.get('v');if(e!=null)return Response.json({ilk:false,v:e});
+  await this.s.put('v',String(v));return Response.json({ilk:true,v:String(v)})}}
+const kayit=(env,k,is,v)=>env.KAYIT.get(env.KAYIT.idFromName(k)).fetch('https://k/',{method:'POST',body:JSON.stringify({is,v})}).then(r=>r.json());
 async function bildir(req,env){
  if(!env.TG_TOKEN)return new Response('kapali',{status:503});
  const ham=await req.text();if(ham.length>30000)return new Response('buyuk',{status:413});
@@ -19,12 +29,18 @@ async function bildir(req,env){
  const r=await fetch(API+'/api/track?no='+encodeURIComponent(no)+'&n='+encodeURIComponent(n));
  /* Ad boş bırakılan siparişler sistemde ada göre bulunamaz; yine de bildirilir ama "kontrol edin" uyarısıyla */
  if(!r.ok&&n)return new Response('yok',{status:404});
- const dog=r.ok,s=dog?await r.json():{total:(Array.isArray(b.lines)?b.lines:[]).slice(0,40).reduce((t,x)=>t+(+(x&&x.l)||0),0)};
+ const dog=r.ok,s=dog?await r.json():{};
  if(!dog&&!await birKez('adsiz-'+(req.headers.get('CF-Connecting-IP')||'x'),30))return new Response('yavas',{status:429});
- if(!await birKez('siparis-'+no.toUpperCase(),86400))return new Response('tekrar');
+ /* Doğrulanamayan (adsız) bildirimler ayrı tutulur: gerçek siparişin bildirimini engelleyemez, günde en çok 30 tane gelir */
+ if(!dog&&(await kayit(env,'adsiz-gun-'+new Date().toISOString().slice(0,10),'say')).n>30)return new Response('sinir',{status:429});
+ if(!(await kayit(env,(dog?'siparis-':'adsiz-')+no.toUpperCase(),'yaz',Date.now())).ilk)return new Response('tekrar');
+ if(!dog){
+  const t='🛒 '+no+' numaralı, adsız sipariş bildirimi\n\n⚠️ Ad yazılmadığı için doğrulanamadı. Yönetim → 📦 Siparişler\'de bu numara yoksa dikkate almayın.';
+  const R=await Promise.all(String(SOHBET(env)).split(',').map(x=>x.trim()).filter(Boolean).map(c=>tg(env,'sendMessage',{chat_id:c,text:t}).catch(()=>({ok:false}))));
+  return new Response(R.some(x=>x.ok)?'tamam':'gitmedi',{status:R.some(x=>x.ok)?200:502})}
  const L=(Array.isArray(b.lines)?b.lines:[]).slice(0,40).map(x=>'• '+kis(x&&x.c,30)+': '+(+(x&&x.k)||0)+' paket ('+(+(x&&x.q)||0)+' adet)'+(x&&x.col?' '+kis(x.col,20):''));
  const tel=kis(b.ph,30).replace(/[^\d+]/g,'');
- const t='🛒 YENİ SİPARİŞ '+no+'\n\n👤 '+(n||'Ad yazılmamış')+(b.c?'\n🌍 '+kis(b.c,60):'')+(tel?'\n📞 '+tel:'')+'\n\n'+L.join('\n')+'\n\n💵 Toplam: '+(Math.round((+s.total||0)*100)/100)+' $'+(dog?'':'\n⚠️ Müşteri adını yazmadı. Tutarı yönetim → 📦 Siparişler\'den kontrol edin.')+'\n\nMüşterinin WhatsApp mesajı gelmediyse siz yazın. Durum: yönetim → 📦 Siparişler';
+ const t='🛒 YENİ SİPARİŞ '+no+'\n\n👤 '+n+(b.c?'\n🌍 '+kis(b.c,60):'')+(tel?'\n📞 '+tel:'')+'\n\n'+L.join('\n')+'\n\n💵 Toplam: '+(Math.round((+s.total||0)*100)/100)+' $'+'\n\nMüşterinin WhatsApp mesajı gelmediyse siz yazın. Durum: yönetim → 📦 Siparişler';
  const R=await Promise.all(String(SOHBET(env)).split(',').map(x=>x.trim()).filter(Boolean).map(c=>tg(env,'sendMessage',{chat_id:c,text:t.slice(0,4000)}).catch(()=>({ok:false}))));
  return new Response(R.some(x=>x.ok)?'tamam':'gitmedi',{status:R.some(x=>x.ok)?200:502})}
 /* Kurulum: bota /start yazan kişiye kendi numarasını bot üzerinden gönderir; sayfada numara göstermez. */
@@ -61,12 +77,14 @@ async function odemeBaslat(req,env,u){
  const r=await fetch(API+'/api/track?no='+encodeURIComponent(no)+'&n='+encodeURIComponent(n));
  if(!r.ok)return js({err:'siparis'},404);
  const s=await r.json(),t=Math.round((+s.total||0)*100)/100;
+ /* kart:false = sunucu tutarı ürün fiyatlarından doğrulayamadı; kartla ödeme açılmaz */
+ if(s.kart===false)return js({err:'tutar'},409);
  /* iyzico hesabında dolar POS'u açık değil: dolar tutarı sitenin güncel kuruyla TL'ye çevrilip TL olarak çekilir */
  const kr=await fetch(API+'/api/rates').then(x=>x.json()).catch(()=>({})),kur=+kr.usdtry;
  if(!(kur>10&&kur<500))return js({err:'kur'},503);
  const fy=(Math.round(t*kur*100)/100).toFixed(2);
  if(!(t>0))return js({err:'tutar'},400);
- if(await caches.default.match(new Request('https://www.papagankids.com/__bir/'+encodeURIComponent('odendi-'+no))))return js({err:'odendi'},409);
+ if((await kayit(env,'odendi-'+no,'bak')).v!=null)return js({err:'odendi'},409);
  /* Ad boş bırakıldıysa iyzico'ya genel bir ad gider; sipariş yine sunucudaki kayıtla doğrulanır */
  const an=n.length>=2?n:'Papagan Musteri',ad=an.split(/\s+/),soy=ad.length>1?ad.pop():an,adr={contactName:an,city:c,country:c,address:c};
  const j=await iyzi(env,'/payment/iyzipos/checkoutform/initialize/auth/ecom',{locale:l==='tr'?'tr':'en',conversationId:no,price:fy,paidPrice:fy,currency:'TRY',basketId:no,paymentGroup:'PRODUCT',
@@ -93,8 +111,13 @@ async function odemeSonuc(req,env,u){
  const j=await iyzi(env,'/payment/iyzipos/checkoutform/auth/ecom/detail',{locale:'tr',conversationId:no,token:tok}).catch(()=>({}));
  const ok=j.status==='success'&&j.paymentStatus==='SUCCESS'&&String(j.basketId).toUpperCase()===no;
  const tut=ok?(+j.paidPrice).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+(j.currency==='TRY'?'TL':j.currency==='USD'?'$':j.currency||''):'';
- if(ok&&await birKez('odendi-'+no,31536000)&&env.TG_TOKEN){
-  const t='💳 KARTLA ÖDENDİ: '+no+'\n\n💵 '+tut+((+j.installment||1)>1?' ('+j.installment+' taksit)':'')+'\n\niyzico işlem no: '+kis(j.paymentId,30)+'\nTutarı siparişle karşılaştırıp kargolayın.';
+ let haber=false,iki=false;
+ if(ok){const pid=kis(j.paymentId,40)||tok,k=await kayit(env,'odendi-'+no,'yaz',pid);
+  haber=k.ilk;
+  /* iki ödeme sayfası aynı anda açılıp ikisi de ödendiyse haber ver */
+  if(!k.ilk&&k.v!==pid)haber=iki=(await kayit(env,'odendi2-'+pid,'yaz',no)).ilk}
+ if(haber&&env.TG_TOKEN){
+  const t=(iki?'⚠️ İKİNCİ KEZ ÖDENDİ, iyzico panelinden iade edin: ':'💳 KARTLA ÖDENDİ: ')+no+'\n\n💵 '+tut+((+j.installment||1)>1?' ('+j.installment+' taksit)':'')+'\n\niyzico işlem no: '+kis(j.paymentId,30)+'\nTutarı siparişle karşılaştırıp kargolayın.';
   await Promise.all(String(SOHBET(env)).split(',').map(x=>x.trim()).filter(Boolean).map(c=>tg(env,'sendMessage',{chat_id:c,text:t}).catch(()=>0)))}
  return sonucSayfa(l,ok,no,tut)}
 /* Her yanıta güvenlik başlıkları: başka sitede gizlice gömülemez, hep https, tarayıcı türü tahmin etmez */
